@@ -17,14 +17,22 @@
 
 ### Phase 2: Milestone 1 — Foundation, Art/Audio Pipeline & Playable Core Loop
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-18 10:33+11:00
 - Actions taken:
-  - Committed Phase 1 Producer specs and dispatching Milestone 1 to GPT-6.3-Astra persistent Codex thread.
+  - Dispatched Milestone 1 to GPT-6.3-Astra persistent thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9`.
+  - Conducted independent QA Gate 1 audit (`docs/QA_REVIEW_M1.md`): verified 28/28 PNG sprites, `tsc --noEmit`, `vite build`, 24/24 Vitest tests, direct audio audition (`qa/audio/m1_audition.wav`), Chrome 12-voice mix stress (`peak 0.859`), and direct visual inspection of all 5 PNGs.
+  - Approved Milestone 1 with 3 minor forward-carried polish tickets (`M1-P1..P3`).
+- Files created/modified:
+  - Astra delivered `scripts/`, `public/assets/sprites/`, `src/`, `tests/`, `index.html`, `package.json`, `vite.config.ts`, `docs/DELIVERY_LOG.md`.
+  - Producer authored `docs/QA_REVIEW_M1.md`.
 
 ### Phase 3: Milestone 2 — Full Enemy Roster, 5-Act Campaign, Boss & 9 Relics
 
-- **Status:** pending
+- **Status:** in_progress
+- **Started:** 2026-12-18 11:00+11:00
+- Actions taken:
+  - Committed approved Milestone 1 and resuming persistent GPT-6.3-Astra thread for Milestone 2.
 
 ### Phase 4: Milestone 3 — Bilingual UI, Game Feel Polish, Adaptive Audio, Release Packaging & QA Gate 3
 

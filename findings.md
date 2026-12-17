@@ -46,8 +46,8 @@
 
 - Project root: `C:\Users\X\Desktop\NewGame2\gilded-loom`
 - Producer specs: `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, `docs/TECH_AND_MILESTONES.md`
-- Astra Codex Thread ID: *(to be recorded upon Milestone 1 launch)*
+- Astra Codex Thread ID: `01a28657-c23a-76a3-b6ba-a09bbbbdaee9`
 
 ## Visual/Browser Findings
 
-- *(Will be recorded after QA Gate 1, 2, 3 screenshot inspections.)*
+- **QA Gate 1 (2026-12-18 — APPROVED):** All 28 sprites (`m1_sprites_contact.png`) and 4 live Chrome renders (`m1_title.png`, `m1_weaving.png`, `m1_cinch_tapestry.png`, `m1_pluck_wave.png`) audited directly via `read_file`; `m1_audition.wav` directly auditioned. Zero console/layout errors across ZH/EN & `1280×720`/`960×600`. Forwarded 3 minor tickets (`M1-P1..P3`) into Milestone 2.

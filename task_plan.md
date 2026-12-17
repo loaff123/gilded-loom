@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (`codex exec -m gpt-6.3-astra`, persistent thread
 
 ## Next Step
 
-Launch persistent GPT-6.3-Astra session in `C:\Users\X\Desktop\NewGame2\gilded-loom` for Milestone 1, capture thread ID, and await completion for QA Gate 1.
+Commit approved Milestone 1 baseline, then resume GPT-6.3-Astra persistent thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9` for Milestone 2 (all 4 enemies, Act V Boss, 5-Act Campaign, Endless Loom, all 9 Embroidery Relics, 3-layer adaptive music).
 
 ## Current Phase
 
-Phase 2
+Phase 3
 
 ## Phases
 
@@ -26,11 +26,11 @@ Phase 2
 
 ### Phase 2: Milestone 1 — Foundation, Art/Audio Pipeline & Playable Core Loop (Astra Build + QA Gate 1)
 
-- [ ] Launch persistent GPT-6.3-Astra session in `gilded-loom` for Milestone 1
-- [ ] Run independent build, typecheck, Vitest unit/geometry tests, audio synthesis verification, and headless Chrome screenshots
-- [ ] Visually inspect every Milestone 1 screenshot via `read_file` and write `docs/QA_REVIEW_M1.md`
-- [ ] Approve Gate 1 or reject ("打回") and resume Astra until all Gate 1 criteria pass
-- **Status:** in_progress
+- [x] Launch persistent GPT-6.3-Astra session in `gilded-loom` for Milestone 1
+- [x] Run independent build, typecheck, Vitest unit/geometry tests, audio synthesis verification, and headless Chrome screenshots
+- [x] Visually inspect every Milestone 1 screenshot via `read_file` and write `docs/QA_REVIEW_M1.md`
+- [x] Approve Gate 1 or reject ("打回") and resume Astra until all Gate 1 criteria pass
+- **Status:** complete
 
 ### Phase 3: Milestone 2 — Full Enemy Roster, 5-Act Campaign, Boss & 9 Relics (Astra Build + QA Gate 2)
 
@@ -38,7 +38,7 @@ Phase 2
 - [ ] Audit all 4 enemy types, The Crimson Shears 2-phase Boss, all 9 Embroidery Relics, Endless mode, and automated combat simulations
 - [ ] Capture and visually inspect combat, loop-cinch, string-pluck, Relic Draft, and Boss screenshots; write `docs/QA_REVIEW_M2.md`
 - [ ] Approve Gate 2 or reject ("打回") and resume Astra until all Gate 2 criteria pass
-- **Status:** pending
+- **Status:** in_progress
 
 ### Phase 4: Milestone 3 — Bilingual UI, Game Feel Polish, Adaptive Audio, Release Packaging & QA Gate 3
 
