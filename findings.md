@@ -1,0 +1,53 @@
+# Findings & Decisions — Gilded Loom (《金梭织阵》)
+
+## Requirements
+
+- Collaborate with **GPT-6.3-Astra** (`codex` CLI) to build a complete, original indie game inside `C:\Users\X\Desktop\NewGame2`.
+- Role split:
+  - **Antigravity (Producer / Creative Director / QA):** Creative pitch, requirements breakdown, specs, strict QA acceptance or rejection ("验收或者打回").
+  - **GPT-6.3-Astra (Art / Audio / Engineering / Publishing):** All art assets, audio synthesis/music, game code, build/test engineering, and final upload to **itch.io** and **GitHub**.
+- Zero user interruption ("不用问我任何东西，直接给我结果，做好直接叫6.3上传itchio和github").
+- Preserve all unrelated existing work in `C:\Users\X\Desktop\NewGame2` (`Solstice Pendulum` at root and `abyssal-ping/` subfolder).
+
+## Research Findings
+
+- **Environment (`D:\CodexDiskD\CodexReference\ENVIRONMENT.md` + direct checks 2026-12-18):**
+  - OS: Windows 11 Pro x64, Ryzen 5 5600GT, RTX 5070, 16 GB DDR4.
+  - Node `22.19.0`, npm `10.9.3`, pnpm `12.10.1` (`pnpm.cmd` / `pnpx.cmd` required due to PowerShell ExecutionPolicy).
+  - Python `3.11.9` with `PIL`, `numpy`, `scipy` verified importable.
+  - Chrome installed at `C:\Program Files\Google\Chrome\Application\chrome.exe`; Edge installed too.
+  - Git installed with `credential.helper=manager`, `user.name=Siyan Zhao`, `user.email=133622825+loaff123@users.noreply.github.com`.
+  - Codex CLI `0.179.0-alpha.5.1` at `D:\CodexDiskD\Tools\CodexCLI\codex.cmd`. Default config already pins `model = "gpt-6.3-astra"`, `model_reasoning_effort = "max"`, `approval_policy = "never"`, `sandbox_mode = "danger-full-access"`, plus bundled `browser`, `chrome`, and `computer-use` plugins.
+  - `gh` and `butler` are not on PATH; GitHub publishing can use Git credential manager / GitHub API / browser automation via Astra, and itch.io publishing can use Astra's browser/chrome tools or API (respecting CAPTCHA / auth rules).
+- **Existing Workspace State (`C:\Users\X\Desktop\NewGame2`):**
+  - Root holds completed Godot 4.7.2 game *Solstice Pendulum* (`loaff123/solstice-pendulum`).
+  - Subfolder `abyssal-ping/` holds an independent Vite/TypeScript web game with its own `.git` repo.
+  - Our new project lives cleanly at `C:\Users\X\Desktop\NewGame2\gilded-loom\` with its own `.git` repository.
+- **Modern Web Guidance (retrieved 2026-12-18):**
+  - Use native `<dialog>` + `showModal()` for Pause/Settings modals (no `role="dialog"` / `aria-modal`, `overscroll-behavior: contain`, `dialog[open]` for display, reset `returnValue`, `autofocus` primary control).
+  - Respect `prefers-reduced-motion` (opt-in decorative motion via `@media (prefers-reduced-motion: no-preference)`, cap flashes <= 3/sec, offer screen-shake toggle).
+  - Use `100dvw` / `100dvh`, `aspect-ratio`, and `clamp()` typography (`max <= 2.5 * min`) so itch.io iframe embeds stay crisp with zero scrollbars or clipping.
+
+## Technical Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| HTML5 Web Game (Vite + TypeScript + Canvas2D + Web Audio + Vitest) | Instant click-to-play inside itch.io browser iframe (`base: './'` static ZIP), fast 5s build/test/screenshot iteration loops with Astra, zero Windows SmartScreen/SharedArrayBuffer friction. |
+| Offline-rendered/supersampled PNG sprites + runtime procedural living tapestry canvas | Combines hand-crafted museum-grade texture/sprite crispness (verifiable via Python/visual audit) with dynamic real-time embroidered battle blooms stamped permanently onto the velvet hoop. |
+| Persistent Codex thread (`codex exec` + `codex exec resume <thread_id>`) | Maintains Astra's full architectural and visual memory across Milestones 1–3, QA rejection cycles, and final publishing. |
+
+## Issues Encountered
+
+| Issue | Resolution |
+|-------|------------|
+| `pnpx` PowerShell shim blocked by ExecutionPolicy | Used `pnpx.cmd` / `pnpm.cmd` directly without changing system policy. |
+
+## Resources
+
+- Project root: `C:\Users\X\Desktop\NewGame2\gilded-loom`
+- Producer specs: `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, `docs/TECH_AND_MILESTONES.md`
+- Astra Codex Thread ID: *(to be recorded upon Milestone 1 launch)*
+
+## Visual/Browser Findings
+
+- *(Will be recorded after QA Gate 1, 2, 3 screenshot inspections.)*

@@ -1,0 +1,58 @@
+# Progress Log — Gilded Loom (《金梭织阵》)
+
+## Session: 2026-12-18
+
+### Phase 1: Creative Pitch, Spec Authoring & Workspace Setup
+
+- **Status:** complete
+- **Started:** 2026-12-18 10:25+11:00
+- Actions taken:
+  - Read `D:\CodexDiskD\CodexReference\ENVIRONMENT.md`, `planning-with-files`, `brainstorming`, and `modern-web-guidance` skills.
+  - Audited `C:\Users\X\Desktop\NewGame2` and verified existing projects (`Solstice Pendulum` at root, `abyssal-ping/` subfolder); isolated new project in `C:\Users\X\Desktop\NewGame2\gilded-loom` with fresh `git init`.
+  - Retrieved `modern-web-guidance` guides (`dialog`, `motion`, `responsive-design`).
+  - Authored `task_plan.md`, `findings.md`, `progress.md`, `.gitignore`, `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, and `docs/TECH_AND_MILESTONES.md`.
+- Files created/modified:
+  - `task_plan.md`, `findings.md`, `progress.md`, `.gitignore`
+  - `docs/GDD.md`, `docs/ART_AUDIO_SPEC.md`, `docs/TECH_AND_MILESTONES.md`
+
+### Phase 2: Milestone 1 — Foundation, Art/Audio Pipeline & Playable Core Loop
+
+- **Status:** in_progress
+- **Started:** 2026-12-18 10:33+11:00
+- Actions taken:
+  - Committed Phase 1 Producer specs and dispatching Milestone 1 to GPT-6.3-Astra persistent Codex thread.
+
+### Phase 3: Milestone 2 — Full Enemy Roster, 5-Act Campaign, Boss & 9 Relics
+
+- **Status:** pending
+
+### Phase 4: Milestone 3 — Bilingual UI, Game Feel Polish, Adaptive Audio, Release Packaging & QA Gate 3
+
+- **Status:** pending
+
+### Phase 5: Publish via GPT-6.3-Astra to GitHub and itch.io & Final Delivery
+
+- **Status:** pending
+
+## Test Results
+
+| Test | Input | Expected | Actual | Status |
+|------|-------|----------|--------|--------|
+| Environment check | `codex --version`, `python PIL/numpy/scipy`, `pnpm.cmd`, `chrome.exe` | All present | `codex-cli 0.179.0-alpha.5.1`, Python libs OK, pnpm 12.10.1, Chrome present | PASS |
+| Modern Web Guidance | `pnpx.cmd modern-web-guidance@latest retrieve "dialog,motion,responsive-design"` | Guides retrieved | Retrieved 360-line reference | PASS |
+
+## Error Log
+
+| Timestamp | Error | Attempt | Resolution |
+|-----------|-------|---------|------------|
+| 2026-12-18 10:27 | `pnpx` blocked by PowerShell ExecutionPolicy | 1 | Switched to `pnpx.cmd` / `pnpm.cmd` |
+
+## 5-Question Reboot Check
+
+| Question | Answer |
+|----------|--------|
+| Where am I? | Phase 1: Finalizing Producer specs before dispatching Milestone 1 to GPT-6.3-Astra |
+| Where am I going? | Dispatch Milestone 1 → QA Gate 1 → Milestone 2 → QA Gate 2 → Milestone 3 → QA Gate 3 → Publish to GitHub & itch.io |
+| What's the goal? | Co-create, strictly QA-gate, and ship *Gilded Loom (《金梭织阵》)* with GPT-6.3-Astra |
+| What have I learned? | See `findings.md` |
+| What have I done? | Verified tools, isolated git repo, retrieved web standards, writing Producer specs |
