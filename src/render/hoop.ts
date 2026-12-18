@@ -154,7 +154,7 @@ export class Tapestry {
     target.beginPath()
     target.arc(0,0,RADIUS,0,TAU)
     target.clip()
-    target.globalAlpha = game.result==='victory' ? .65 : .26
+    target.globalAlpha = game.result ? .65 : .26
     target.drawImage(c.canvas,-RADIUS,-RADIUS,RADIUS*2,RADIUS*2)
     const finalMark = game.stamps.at(-1)
     if (game.result==='victory' && finalMark?.motif==='peony') {

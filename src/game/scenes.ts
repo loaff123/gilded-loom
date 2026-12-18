@@ -9,6 +9,7 @@ import { ACT_V_HP } from './waves'
 export type Scene = 'title' | 'weaving' | 'cinch' | 'pluck' | 'combat_snip_spool' | 'relic_draft'
   | 'boss_phase1' | 'boss_phase2' | 'victory' | 'endless' | 'defeat' | 'shatter'
   | 'draft_silk' | 'draft_harp' | 'draft_repeat' | 'snip'
+  | 'ribbon' | 'ribbon_boss' | 'ribbon_endless'
 const p = (x: number, y: number) => ({x,y})
 
 function curl(center: Point, r: number, span = 2*Math.PI) {
@@ -39,6 +40,14 @@ function fan(g: Loom, origin: Point, phase: number, r: number) {
 
 export function scene(name: Scene): Loom | null {
   if (name === 'title') return null
+  if (name.startsWith('ribbon')) {
+    const g = new Loom(false,name==='ribbon_endless'?'endless':'campaign')
+    if (name==='ribbon_boss') g.act = 5
+    if (name==='ribbon_endless') g.wave = 5
+    g.beginWave()
+    for (let i=0;i<78;i++) g.step(idle)
+    return g
+  }
   if (name!=='weaving' && name!=='cinch' && name!=='pluck') return secondAct(name)
   const g = new Loom(false)
   g.wave = 2

@@ -38,7 +38,7 @@ button {
   color: inherit;
   padding: .5em;
 }
-button:focus-visible { outline: 2px solid #80f2dc; outline-offset: 3px }
+:is(button, input):focus-visible { outline: 2px solid #80f2dc; outline-offset: 3px }
 button:hover { color: white; text-shadow: 0 0 .7em #ffce54 }
 #home {
   position: absolute;
@@ -157,8 +157,11 @@ svg { width: 51%; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-l
 #tools.playing #gear, #tools:not(.playing) #bars { display: none }
 dialog {
   color: #ffe7ad;
-  background: radial-gradient(ellipse at 42% 10%,#1e2e47,#10162a 65%);
+  background:
+    radial-gradient(ellipse at 50% 0%, #255064d6, #0f1d36a8 45%, #090f21de),
+    url("/assets/sprites/velvet_tile.png") center / 380px;
   border: 1px solid #ffd975;
+  border-radius: 22px 5px;
   box-shadow: inset 0 0 0 5px #101529, inset 0 0 0 6px #c08946, 0 12px 56px #0009;
   width: min(93vw, 450px);
   max-height: 94dvh;
@@ -168,7 +171,24 @@ dialog {
 dialog:modal, dialog::backdrop { overscroll-behavior: contain }
 dialog::backdrop { background: #030613bc; overflow: hidden }
 dialog[open] { display: grid; gap: clamp(10px, 2.1dvh, 22px); justify-items: center }
-dialog h1 { font: bold clamp(23px, 4dvh, 34px) var(--serif); margin: 0 }
+dialog h1 {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  width: 100%;
+  font: bold clamp(23px, 4dvh, 34px) var(--serif);
+  margin: 0;
+  text-shadow: 0 2px 4px #070917;
+}
+dialog h1::before, dialog h1::after {
+  content: "";
+  flex: 1;
+  height: .4em;
+  background:
+    radial-gradient(circle at calc(100% - .2em) 50%, #fff1be 0 .065em, #d19a44 .09em .14em, transparent .16em),
+    linear-gradient(90deg, transparent, #d8a457) left center / calc(100% - .3em) 1px no-repeat;
+}
+dialog h1::after { transform: scaleX(-1) }
 dialog .primary { width: 225px; height: 49px; font-size: 21px }
 dialog .text { font-size: 17px }
 #settings { width: 100% }
@@ -389,15 +409,14 @@ dl {
 }
 dd { margin: 0; text-align: right; color: #91ead7; font-variant-numeric: tabular-nums }
 #result { background: radial-gradient(circle, transparent 30%, #04081833 64%, #04061459) }
-#result:has(#continueEndless:not([hidden]))::before {
+#result::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(ellipse 18% 11% at 50% 21.2%, #080f23f2 36%, #080f23e6 63%, #080f2300);
 }
-#result header { top: 14.4% }
-#result:has(#continueEndless:not([hidden])) header { top: 13.2% }
+#result header { top: 13.2% }
 #total { display: block; margin-top: .5cqw; font: bold clamp(28px, 3.07cqw, 53px) Georgia, serif }
 #runActions {
   right: 3.65%;
@@ -421,7 +440,9 @@ dd { margin: 0; text-align: right; color: #91ead7; font-variant-numeric: tabular
 #resultRelics img { width: var(--medal); filter: drop-shadow(0 2px 4px #06091e) }
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.still) button { transition: filter .14s, color .14s, border-color .14s, box-shadow .14s }
+  :root:not(.still) :is(dialog[open], #draft, #result, #records, #home) { animation: unveil .18s ease-out }
 }
+@keyframes unveil { from { opacity: 0 } to { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none }
 }

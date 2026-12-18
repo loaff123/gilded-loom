@@ -2,6 +2,7 @@ import { randomSeed } from '../core/clock'
 import { add, clamp, polar, zero } from '../core/geometry'
 import type { Loom } from '../game/loom'
 import { ACTS } from '../game/waves'
+import { copy, stageName } from '../ui/i18n'
 import { action, braid } from './action'
 import { C, DISPLAY, GILT, MINT, PAPER, SANS, SCALE, SERIF, halo, label, line,
   ornament, ring, sprite, star, stops, type Art, type Pen } from './draw'
@@ -30,7 +31,7 @@ function title(c: Pen, art: Art, t: number, zh: boolean) {
   sprite(c,art.crest,{x:640,y:182+3*breath},345)
   const gold = stops(c.createLinearGradient(0,263,0,361),
     '#fff7b0 #ffe4a2 #fff5bc #e99f3f #ffe596 #b8732a')
-  const heading = zh ? '金梭织阵' : 'GILDED LOOM'
+  const heading = copy(zh).title.toUpperCase()
   c.font = zh ? 'bold 99px '+DISPLAY : 'bold 53px Georgia,serif'
   c.letterSpacing = zh?'8px':'3px'
   c.textAlign = 'center'
@@ -47,7 +48,7 @@ function title(c: Pen, art: Art, t: number, zh: boolean) {
   c.fillText(heading,644,314)
   c.shadowBlur = 0
   c.letterSpacing = zh?'7px':'10px'
-  label(c,zh?'GILDED LOOM':'金梭织阵',644,386,zh?'21px Georgia,serif':'bold 31px '+DISPLAY,'#efc97f')
+  label(c,copy(!zh).title.toUpperCase(),644,386,zh?'21px Georgia,serif':'bold 31px '+DISPLAY,'#efc97f')
   c.letterSpacing = '0px'
   for (const s of [-1,1]) {
     c.save()
@@ -111,58 +112,44 @@ function hint(c: Pen, art: Art, g: Loom, zh: boolean, t: number) {
     const k = Math.floor((t*.36+.85)%1*50)
     sprite(c,art.shuttle,path[k],29,.62+k*.109+Math.PI/2)
   }
-  label(c,string ? (zh?'定弦拨弦':'Pin & pluck') : (zh?'成环收针':'Loop & cinch'),0,35,
+  const words = copy(zh)
+  label(c,string ? words.pluck : words.loop,0,35,
     'bold 25px '+(zh?DISPLAY:'Georgia'),string?MINT:PAPER)
   ornament(c,0,60,91)
-  const steps = string
-    ? (zh ? ['松开 J 或左键定弦','按空格冲刺，穿弦发针'] : ['Release J or LMB to pin.','Dash across with Space.'])
-    : (zh ? ['用 WASD 或方向键移动','按住 J 或左键，绕敌一圈'] : ['Move with WASD or arrows.','Hold J or LMB to circle a foe.'])
+  const steps = string ? [words.pinHint,words.dashHint] : [words.moveHint,words.loopHint]
   steps.forEach((text,i)=>label(c,text,0,87+24*i,'16px '+SANS,'#f5e1c3'))
   c.restore()
 }
 
 function rightWing(c: Pen,g: Loom,art: Art,zh: boolean) {
   const b = g.boss
-  if (!b && !g.banner) return
+  if (!b) return
+  const words = copy(zh)
   c.save()
   c.translate(1112,316)
   halo(c,zero,188,'#05091bfa')
   c.shadowColor = '#07061b'
   c.shadowBlur = 6
-  if (b) {
-    sprite(c,art.boss_pivot,{x:0,y:-70},57)
-    label(c,zh?'绯红剪皇':'The Crimson Shears',0,-24,zh?'bold 30px '+DISPLAY:'bold 22px Georgia',PAPER)
-    const fill = clamp(b.hp/b.maxHp,0,1)
-    const a = {x:-109,y:14}, end = {x:109,y:14}
-    line(c,[a,end],'#e3af5b',14)
-    line(c,[a,end],'#2d1425',11)
-    const ruby = stops(c.createLinearGradient(0,9,0,19),'#ffbe8c #ff435d #9e0733')
-    line(c,[a,{x:218*fill-109,y:14}],ruby,9)
-    for (let i=0;i<=10;i++) {
-      const x = i*21.8-109
-      line(c,[{x,y:9},{x,y:i===5?20:13}],'#ffe495',1)
-    }
-    for (const p of [a,end]) star(c,p,9,GILT)
-    label(c,Math.ceil(b.hp)+' / '+b.maxHp,0,42,'bold 17px Georgia',PAPER)
-    const phase = b.phase===1 ? (zh?'壹 · 御剪裁锦':'I · Royal Pattern') : (zh?'贰 · 断丝狂潮':'II · Unraveling Frenzy')
-    label(c,phase,0,81,'bold 19px '+(zh?SERIF:'Georgia'),'#ffb398')
-    ornament(c,0,105,100)
-    const hint = b.stagger ? (zh?'断锦暴击 ×1.6':'Critical Unravel ×1.6')
-      : b.phase===2 ? (zh?'同圈剪刃与轴心，或拨弦击缝':'Loop a blade and the core')
-      : b.state==='corridor' ? (zh?'避开剪影，提防断丝':'Dodge the scissor lane')
-      : b.state==='recover' ? (zh?'剪刃僵直，趁机收针':'Cinch while it rests')
-      : (zh?'圈住剪皇，化弹为丝':'Cinch the shears and shots')
-    label(c,hint,0,133,'15px '+SANS,b.stagger?MINT:PAPER)
-    if (!zh && b.phase===2 && !b.stagger) label(c,'or pluck through the seam.',0,155,'15px '+SANS,PAPER)
-  } else {
-    c.globalAlpha = clamp(g.banner*2,0,1)
-    ornament(c,0,-55,110)
-    const endless = g.mode==='endless'
-    const name = endless ? (zh?'无尽织梦':'Endless Loom') : ACTS[g.act-1][zh?0:1]
-    label(c,name,0,-17,zh?'bold 34px '+DISPLAY:'bold 25px Georgia',PAPER)
-    label(c,(zh?'第 '+g.wave+' 波':'Wave '+g.wave),0,24,'18px '+SANS,GILT)
-    ornament(c,0,58,110)
+  sprite(c,art.boss_pivot,{x:0,y:-70},57)
+  label(c,ACTS[4][zh?0:1],0,-24,zh?'bold 30px '+DISPLAY:'bold 22px Georgia',PAPER)
+  const fill = clamp(b.hp/b.maxHp,0,1)
+  const a = {x:-109,y:14}, end = {x:109,y:14}
+  line(c,[a,end],'#e3af5b',14)
+  line(c,[a,end],'#2d1425',11)
+  const ruby = stops(c.createLinearGradient(0,9,0,19),'#ffbe8c #ff435d #9e0733')
+  line(c,[a,{x:218*fill-109,y:14}],ruby,9)
+  for (let i=0;i<=10;i++) {
+    const x = i*21.8-109
+    line(c,[{x,y:9},{x,y:i===5?20:13}],'#ffe495',1)
   }
+  for (const p of [a,end]) star(c,p,9,GILT)
+  label(c,Math.ceil(b.hp)+' / '+b.maxHp,0,42,'bold 17px Georgia',PAPER)
+  const phase = b.phase===1 ? words.phaseOne : words.phaseTwo
+  label(c,phase,0,81,'bold 19px '+(zh?SERIF:'Georgia'),'#ffb398')
+  ornament(c,0,105,100)
+  const hint = b.stagger ? words.critical : b.phase===2 ? words.seam
+    : b.state==='corridor' ? words.corridor : b.state==='recover' ? words.recovery : words.bossHint
+  hint.split('\n').forEach((text,i)=>label(c,text,0,133+22*i,'15px '+SANS,b.stagger?MINT:PAPER))
   c.restore()
 }
 
@@ -176,18 +163,18 @@ function hud(c: Pen, g: Loom, art: Art, zh: boolean, t: number) {
     star(c,p,10)
   }
   const endless = g.mode==='endless'
-  const title = endless ? (zh?'无尽织梦':'Endless Loom')
-    : (zh?'第'+'一二三四五'[g.act-1]+'幕':'Act '+['I','II','III','IV','V'][g.act-1])+' · '+ACTS[g.act-1][zh?0:1]
-  const wave = (zh?'波次  ':'Wave  ')+g.wave+(endless?'':g.act===5?' / 1':' / 2')
+  const words = copy(zh)
+  const title = endless ? words.endless : stageName(g,zh)
+  const wave = words.waveLabel+'  '+g.wave+(endless?'':g.act===5?' / 1':' / 2')
   label(c,title,52,115,'bold '+(title.length>21?'19px ':'23px ')+(zh?SERIF:'Georgia'),PAPER,'left')
   label(c,wave,52,147,'16px '+SANS,'#edc587','left')
-  label(c,zh?'得分':'Score',1224,118,'16px '+SANS,'#edc587','right')
+  label(c,words.score,1224,118,'16px '+SANS,'#edc587','right')
   label(c,String(g.score).padStart(6,'0'),1226,156,'32px Georgia',PAPER,'right')
   const combo = g.resonance.toFixed(1).replace(/\.0$/,'')
   // The clasp leaves the center line for the resonance readout.
   c.fillStyle = '#10172a'
   c.fillRect(560,5,160,21)
-  label(c,(zh?'共鸣  ×':'Resonance  ×')+combo,640,16,'bold 16px '+(zh?SERIF:'Georgia'),PAPER)
+  label(c,words.resonance+'  ×'+combo,640,16,'bold 16px '+(zh?SERIF:'Georgia'),PAPER)
   for (const s of [-1,1]) star(c,{x:640+82*s,y:16},5,GILT)
   if (!endless && g.act===1) hint(c,art,g,zh,t)
   rightWing(c,g,art,zh)
@@ -208,8 +195,8 @@ function hud(c: Pen, g: Loom, art: Art, zh: boolean, t: number) {
       star(c,p,7,MINT)
     }
   }
-  label(c,g.jam?(zh?'断丝':'Snipped'):(zh?'金线':'Silk'),506,680,'16px '+SANS,g.jam?'#ff7782':PAPER,'right')
-  label(c,zh?'冲刺':'Dash',761,680,'16px '+SANS,PAPER,'right')
+  label(c,g.jam?words.snipped:words.silk,506,680,'16px '+SANS,g.jam?'#ff7782':PAPER,'right')
+  label(c,words.dash,761,680,'16px '+SANS,PAPER,'right')
   c.restore()
 }
 

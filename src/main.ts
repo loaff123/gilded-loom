@@ -8,6 +8,7 @@ import { RATE, STEMS, synth } from './audio/synthesis'
 import { loadArt } from './render/draw'
 import { Screen } from './render/screen'
 import { Input } from './ui/input'
+import { copy, type CopyKey } from './ui/i18n'
 import { loadRecords, loadSettings, remember, saveSettings } from './ui/settings'
 import { updateOverlays } from './ui/overlays'
 
@@ -21,7 +22,6 @@ const reduced = () => motion.matches || settings.reduce
 const sound = new AudioEngine(settings)
 const input = new Input()
 const clock = new Clock()
-const pick = (zh: string, en: string) => settings.zh ? zh : en
 let view: Screen
 let game: Loom | null = null
 let staged = false
@@ -35,30 +35,35 @@ function paint() {
 }
 
 function ui() {
-  document.documentElement.lang = pick('zh-CN','en')
-  document.documentElement.classList.toggle('still',reduced())
-  document.querySelectorAll<HTMLElement>('[data-zh]').forEach(e=>{
-    e.textContent = pick(e.dataset.zh!,e.dataset.en!)
+  const text = copy(settings.zh), other = copy(!settings.zh)
+  document.documentElement.lang = settings.zh ? 'zh-CN' : 'en'
+  document.title = text.title + ' · ' + other.title
+  // CSS handles OS changes directly through its media query. This class
+  // represents only the player's override, which also survives reloads.
+  document.documentElement.classList.toggle('still',settings.reduce)
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach(e=>{
+    e.textContent = text[e.dataset.copy as CopyKey]
   })
   el('home').hidden = !!game
   el('tools').hidden = false
   el('tools').classList.toggle('playing',!!game)
-  const language = pick('EN','中')
-  el('language').textContent = language
-  el('switch').textContent = pick('切换至 English','切换至中文')
-  canvas.ariaLabel = pick('金梭织阵','Gilded Loom')
-  const pauseLabel = game ? pick('暂停','Pause') : pick('设置','Settings')
-  const muteLabel = settings.mute ? pick('取消静音','Unmute') : pick('静音','Mute')
-  for (const [id,text] of [['language',pick('English','中文')+' (L)'],['mute',muteLabel+' (M)'],['pause',pauseLabel+' (Esc)']]) {
-    el(id).ariaLabel = text
-    el(id).title = text
+  el('language').lang = settings.zh ? 'en' : 'zh-CN'
+  el('language').textContent = other.languageShort
+  el('switch').textContent = text.language + ' · ' + other.languageName
+  canvas.ariaLabel = text.title
+  const pauseLabel = game ? text.pause : text.settings
+  const muteLabel = settings.mute ? text.unmute : text.mute
+  for (const [id,label] of [['language',other.languageName+' (L)'],['mute',muteLabel+' (M)'],['pause',pauseLabel+' (Esc)']]) {
+    el(id).ariaLabel = label
+    el(id).title = label
   }
   el('mute').setAttribute('aria-pressed', String(settings.mute))
+  el<HTMLInputElement>('muteCheck').checked = settings.mute
   el('help').hidden = dialog !== 'help'
   el('settings').hidden = dialog !== 'settings'
   el('extras').hidden = !game
-  el('heading').textContent = dialog === 'help' ? pick('玩法说明','How to play') : pauseLabel
-  el('resume').querySelector('span')!.textContent = game ? pick('继续织阵','Resume') : pick('返回','Back')
+  el('heading').textContent = dialog === 'help' ? text.guide : pauseLabel
+  el('resume').querySelector('span')!.textContent = game ? text.resume : text.back
   updateOverlays(game,settings.zh,best)
   sound.update(menu.open || covered(),!game)
   if (covered()) sound.adapt(false,1,false)
@@ -72,7 +77,11 @@ function open(which: typeof dialog) {
   if (menu.open || covered()) return
   dialog = which
   ui()
+  // A static autofocus attribute is blocked at load inside cross-origin game frames.
+  const resume = el('resume')
+  resume.autofocus = true
   menu.showModal()
+  if (document.activeElement !== resume) resume.focus({preventScroll:true})
   sound.update(true,!game)
 }
 function enter(next: Loom | null, freeze = false) {
@@ -114,9 +123,11 @@ function bind() {
   el('pause').onclick = () => open('settings')
   el('language').onclick = el('switch').onclick = language
   el('mute').onclick = mute
+  el('muteCheck').onchange = mute
   el('resume').onclick = () => menu.close()
   menu.onclose = () => {
     menu.returnValue = ''
+    el('resume').autofocus = false
     last = performance.now()
     sound.update(covered(),!game)
     if (game) canvas.focus({preventScroll:true})
@@ -133,7 +144,7 @@ function bind() {
   const check = el<HTMLInputElement>('reduce')
   check.checked = settings.reduce
   check.onchange = () => { settings.reduce = check.checked; preferences() }
-  motion.onchange = ui
+  motion.onchange = paint
   input.bind(canvas,active)
   window.addEventListener('keydown',e=>{
     if (e.altKey || e.ctrlKey || e.metaKey) return
@@ -201,8 +212,8 @@ async function mixCheck() {
 
 function inspect() {
   return structuredClone({ mode:game?.mode??'title', paused:menu.open, staged, best,
-    language:pick('zh','en'), reduced:reduced(), audio:sound.state, muted:settings.mute,
-    game:game && { ...game, rng:undefined,
+    language:settings.zh ? 'zh' : 'en', reduced:reduced(), audio:sound.state, muted:settings.mute,
+    game:game && { ...game, reduced:game.reduced, rng:undefined,
       thread:game.thread && { ...game.thread, ready:game.thread.ready, span:game.thread.span } } })
 }
 

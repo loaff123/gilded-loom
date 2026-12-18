@@ -39,14 +39,19 @@
 
 ### Phase 4: Milestone 3 — Bilingual UI, Game Feel Polish, Adaptive Audio, Release Packaging & QA Gate 3
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-18 11:39+11:00
 - Actions taken:
-  - Committed approved Milestone 2 and dispatching Milestone 3 (final polish, storefront assets, itch.io HTML5 ZIP, README, `play.bat`) to GPT-6.3-Astra.
+  - Committed approved Milestone 2 (`76c4992`) and dispatched Milestone 3 to GPT-6.3-Astra.
+  - Completed independent QA Gate 3 Ship-Readiness audit (`docs/QA_REVIEW_M3.md`): 99/99 Vitest tests PASS, 28/28 sprites PASS, 76 Chrome bilingual layout checks PASS (0 errors), `release/gilded-loom-html5-v1.0.0.zip` verified in sandboxed iframe boot, and directly inspected `release/itch_cover.png` (`630×500`), all 6 `docs/screenshots/*.png`, and 5 M3 UI stills.
+  - **APPROVED** v1.0.0 for release!
 
 ### Phase 5: Publish via GPT-6.3-Astra to GitHub and itch.io & Final Delivery
 
-- **Status:** pending
+- **Status:** in_progress
+- **Started:** 2026-12-18 11:58+11:00
+- Actions taken:
+  - Committed final v1.0.0 repository state and instructed GPT-6.3-Astra to upload and publish **Gilded Loom (《金梭织阵》)** to GitHub and itch.io.
 
 ## Test Results
 

@@ -1,7 +1,7 @@
 {
   "name": "gilded-loom",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,8 +9,10 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify:assets": "python scripts/verify_assets.py",
-    "capture:qa": "node scripts/capture_qa.mjs"
+    "generate:cover": "python -B scripts/generate_cover.py",
+    "verify:assets": "python -B scripts/verify_assets.py",
+    "capture:qa": "node scripts/capture_qa.mjs",
+    "package:release": "node scripts/package_release.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.56.1",

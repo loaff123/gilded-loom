@@ -1,32 +1,34 @@
-import { createServer } from 'node:http'
-import { readFile, mkdir } from 'node:fs/promises'
-import { extname, resolve, sep } from 'node:path'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { serve } from './serve.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = resolve(root,'dist')
 const dir = resolve(root,'qa/screenshots')
 const temp = resolve(root,'qa/tmp')
-const prefix = '/games/gilded-loom/'
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png'}
-const server = createServer(async (req,res)=>{
-  const url = new URL(req.url,'http://127.0.0.1')
-  const file = resolve(dist,url.pathname.slice(prefix.length) || 'index.html')
-  try {
-    if (!url.pathname.startsWith(prefix) || !file.startsWith(dist+sep)) throw new Error('Out of scope')
-    const body = await readFile(file)
-    res.writeHead(200,{'Content-Type':mime[extname(file)] || 'application/octet-stream'})
-    res.end(body)
-  } catch { res.writeHead(404).end() }
-})
+const gallery = resolve(root,'docs/screenshots')
+const showcase = {
+  zh_title:'01_title.png', zh_cinch:'02_cinch_tapestry.png', en_pluck:'03_pluck_wave.png',
+  zh_combat_snip_spool:'04_combat_enemies.png', en_relic_draft:'05_relic_draft.png',
+  en_boss_phase2:'06_boss_battle.png',
+}
+const saved = new Set()
+let checks = 0
+const css = await readFile(resolve(root,'src/styles/game.css'),'utf8')
+assert.ok(css.includes('100dvw') && css.includes('100dvh'))
+const sizes = [...css.matchAll(/clamp\(([\d.]+)px,[^,]+,\s*([\d.]+)px\)/g)]
+assert.ok(sizes.length && sizes.length===css.split('clamp(').length-1)
+for (const [rule,min,max] of sizes) assert.ok(Number(max)<=2.5*Number(min),rule)
+console.log('Verified viewport units and',sizes.length,'fluid size limits')
 await readFile(resolve(dist,'index.html'))
+await mkdir(gallery,{recursive:true})
 await mkdir(dir,{recursive:true})
 await mkdir(temp,{recursive:true})
 process.env.TEMP = process.env.TMP = process.env.TMPDIR = temp
-await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
-const base = 'http://127.0.0.1:'+server.address().port+prefix
+const {server,base} = await serve(dist,'/games/gilded-loom/')
 const errors = []
 let browser
 try {
@@ -43,6 +45,18 @@ try {
   page.on('response',r=>{ if (!r.ok()) errors.push(r.status()+' '+r.url()) })
   await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort())
   const state = () => page.evaluate(()=>window.__GILDED_LOOM_QA__.inspect())
+  // Finish finite UI transitions before recording stills. Canvas time is
+  // frozen separately by the scene harness, without forcing Reduced Motion.
+  const capture = async path => {
+    await page.evaluate(async ()=> {
+      await document.fonts.ready
+      await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))
+    })
+    const png = await page.screenshot({path})
+    const {width,height} = page.viewportSize()
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[width,height])
+    return png
+  }
   const stage = name => page.evaluate(async name=>{
     window.__GILDED_LOOM_QA__.stage(name)
     await Promise.all(Array.from(document.images,img=>img.decode()))
@@ -54,14 +68,16 @@ try {
       if (document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight)
         issues.push('document overflow')
       const arena = document.querySelector('canvas').getBoundingClientRect()
-      for (const el of document.querySelectorAll('canvas,button,dialog:modal,dialog:modal p,dialog:modal label,aside,.inlay,.choice strong,.choice small,.effect,#tooltip,header,#resultRelics')) {
+      for (const el of document.querySelectorAll('canvas,button,dialog:modal,dialog:modal p,dialog:modal label,aside,.inlay,.choice strong,.choice small,.effect,#tooltip,header,#resultRelics,dt,dd')) {
         const r = el.getBoundingClientRect()
         if (!r.width || !r.height) continue
         if (r.left<-.5 || r.top<-.5 || r.right>innerWidth+.5 || r.bottom>innerHeight+.5 ||
             el.scrollWidth>el.clientWidth+1 || el.scrollHeight>el.clientHeight+1)
           issues.push([el.id||el.tagName,r.toJSON(),el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight])
-        if ((el.id==='relics'||el.id==='tooltip') && r.right>arena.left+arena.width*.25)
-          issues.push('relic HUD enters the hoop')
+        if (['relics','tooltip','records','runStats'].includes(el.id) && r.right>arena.left+arena.width*.25)
+          issues.push(el.id+' enters the hoop')
+        if (el.id==='runActions' && r.left<arena.left+arena.width*.75)
+          issues.push('run actions enter the hoop')
         if (el.classList.contains('choice')) {
           const parts = [...el.children].map(part=>part.getBoundingClientRect())
           if (parts.some((part,i)=>i && part.top<parts[i-1].bottom-.5)) issues.push('overlapping card contents')
@@ -84,11 +100,24 @@ try {
     for (const language of ['zh','en']) {
       if ((await state()).language!==language) await page.keyboard.press('l')
       const deck = new Set()
-      for (const name of ['title','weaving','cinch','pluck',...scenes,'endless','defeat','draft_silk','draft_harp','draft_repeat']) {
+      for (const name of ['title','weaving','cinch','pluck',...scenes,'endless','defeat','draft_silk','draft_harp','draft_repeat','ribbon','ribbon_boss','ribbon_endless']) {
         await page.mouse.move(2,2)
         await stage(name)
         await layout()
         const {game} = await state()
+        if (name.startsWith('ribbon')) {
+          assert.ok(Math.abs(game.banner-.95)<1e-6)
+          assert.equal(!!game.boss,name!=='ribbon')
+          if (name==='ribbon_endless') assert.equal(game.wave,5)
+        }
+        if (name==='defeat') {
+          assert.equal(game.result,'defeat')
+          assert.ok(game.stamps.length>0 && game.stamps.every(m=>m.motif!=='peony'))
+          assert.equal(await page.locator('#resultRelics img:visible').count(),game.relics.length)
+          assert.equal(await page.innerText('#replay.primary'),language==='zh'?'再织一局':'Try again')
+          assert.equal(await page.innerText('#homeButton'),language==='zh'?'返回标题':'Title screen')
+          assert.equal(await page.locator('#runStats dd:visible').count(),5)
+        }
         if (name==='weaving') assert.ok(game.thread.used>700 && game.strings.length===1)
         if (name==='cinch') assert.ok(game.stamps.length===3 && game.washes[0].age<.21 && game.converted===5)
         if (name==='pluck') assert.ok(game.plucks===1 && game.needles.length===5 && game.strings[0].vibration<.55)
@@ -135,7 +164,17 @@ try {
         const evidence = standard || english || compact
         const suffix = english ? '_en' : compact ? '_960' : ''
         const file = evidence ? 'm2_'+name+suffix+'.png' : [width,language,name].join('_')+'.png'
-        await page.screenshot({path:resolve(evidence ? dir : temp,file)})
+        const png = await capture(resolve(evidence ? dir : temp,file))
+        const selected = showcase[language+'_'+name]
+        if (width===1280 && selected) {
+          await writeFile(resolve(gallery,selected),png)
+          saved.add(selected)
+        }
+        if (width===1280 && language==='zh' && ['defeat','ribbon','ribbon_boss','ribbon_endless'].includes(name))
+          await writeFile(resolve(dir,'m3_'+name+'.png'),png)
+        if (width===960 && language==='zh' && name==='title')
+          await writeFile(resolve(dir,'m3_title_960.png'),png)
+        checks++
         if (name==='endless' || name==='boss_phase1') {
           await page.locator('#medals button').last().hover()
           assert.ok(await page.isVisible('#tooltip'))
@@ -161,17 +200,26 @@ try {
       await page.keyboard.press('Escape')
       await page.waitForSelector('dialog:modal')
       await layout()
-      assert.equal(await page.locator('#menu > h1').count(),1)
+      assert.equal(await page.locator('dialog[open]:modal:not([role]):not([aria-modal]) > h1#heading').count(),1)
+      assert.deepEqual(await page.locator('#menu').evaluate(el=>{
+        const dialog = getComputedStyle(el), backdrop = getComputedStyle(el,'::backdrop')
+        return [dialog.display,dialog.overscrollBehavior,backdrop.overscrollBehavior,backdrop.overflow,
+          el.returnValue,document.activeElement.id,document.activeElement.autofocus]
+      }),['grid','contain','contain','hidden','','resume',true])
       assert.ok(await page.evaluate(()=>{
         const s = getComputedStyle(document.querySelector('#resume'))
         return s.clipPath==='none' && s.outlineStyle!=='none' && parseFloat(s.outlineWidth)>=2
       }),'visible unclipped focus')
+      if (width===1280 && language==='zh') await capture(resolve(dir,'m3_pause_dialog.png'))
+      await page.locator('#menu').evaluate(el=>{ el.returnValue='reset-on-close' })
       await page.keyboard.press('Escape')
       await page.waitForSelector('dialog',{state:'hidden'})
+      await page.waitForFunction(()=>document.querySelector('#menu').returnValue==='')
       console.log('Layout + scene assertions passed',width,height,language)
     }
   }
 
+  assert.deepEqual(saved,new Set(Object.values(showcase)))
   // Exercise the actual bindings outside staging, including gesture unlock and pause.
   assert.deepEqual((await state()).best,{campaign:0,act:0,time:0,endless:0,wave:0})
   await stage('victory')
@@ -208,7 +256,8 @@ try {
   assert.notEqual(after.muted,before.muted)
   await page.click('#resume')
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.waitForFunction(()=>window.__GILDED_LOOM_QA__.inspect().reduced)
+  await page.waitForFunction(()=>window.__GILDED_LOOM_QA__.inspect().game.reduced)
+  assert.equal(await page.locator('#pause').evaluate(el=>getComputedStyle(el).transitionDuration),'0s')
   await page.mouse.move(420,290)
   await page.mouse.down()
   await page.waitForFunction(()=>!!window.__GILDED_LOOM_QA__.inspect().game.thread)
@@ -228,7 +277,41 @@ try {
   assert.equal((await state()).best.act,1)
   assert.ok(await page.isVisible('#records'))
   await layout()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.waitForFunction(()=>!window.__GILDED_LOOM_QA__.inspect().reduced &&
+    getComputedStyle(document.querySelector('#pause')).transitionDuration!=='0s')
+  await page.keyboard.press('Escape')
+  await page.check('#reduce')
+  assert.ok((await state()).reduced)
+  assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('still') &&
+    getComputedStyle(document.querySelector('#resume')).transitionDuration==='0s'))
+  await page.uncheck('#muteCheck')
+  assert.equal((await state()).muted,false)
+  await page.locator('#music').press('Home')
+  await page.keyboard.press('Escape')
+  // Only seed the disposable browser profile after testing real record persistence.
+  const records = {campaign:23645,act:5,time:387.6,endless:52490,wave:21}
+  await page.evaluate(best=>localStorage.setItem('gilded-loom:records',JSON.stringify(best)),records)
+  await page.reload()
+  await page.waitForFunction(()=>!!window.__GILDED_LOOM_QA__)
+  assert.equal((await state()).reduced,true)
+  assert.equal(await page.inputValue('#music'),'0')
+  assert.deepEqual((await state()).best,records)
+  await page.setViewportSize({width:1280,height:720})
+  if ((await state()).language!=='en') await page.keyboard.press('l')
+  await stage('title')
+  await layout()
+  assert.deepEqual(await page.locator('#records dd').allTextContents(),['23,645','V','06:27','52,490','21'])
+  await capture(resolve(dir,'m3_title_records_en.png'))
+  await stage('defeat')
+  await page.click('#replay')
+  assert.equal((await state()).game.hp,5)
+  assert.ok((await state()).game.reduced)
+  await stage('defeat')
+  await page.click('#homeButton')
+  assert.equal((await state()).mode,'title')
   assert.deepEqual(errors,[])
+  console.log('PASS |',checks,'scenes,',saved.size,'showcase PNGs, records, dialog and defeat controls')
   console.log('PASS | live controls, gesture audio, pause, restart, language, mute, reduced motion, reload | 0 console, page or request errors')
 } finally {
   if (errors.length) console.error(errors)

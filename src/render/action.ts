@@ -1,6 +1,8 @@
 import { add, angle, clamp, distance, mix, mul, polar, sub, unit, zero, type Point } from '../core/geometry'
 import { wavePoint, type StringLine } from '../game/thread'
 import { RADIUS, type Loom } from '../game/loom'
+import { copy } from '../ui/i18n'
+import { ribbon } from './ribbon'
 import { drawFoes } from './foes'
 import { DISPLAY, GILT, MINT, PAPER, TAU, halo, label, line, ring, sprite, star, stops, type Art, type Pen } from './draw'
 
@@ -86,10 +88,15 @@ function string(c: Pen, art: Art, lineData: StringLine, t: number, reduced: bool
 function wash(c: Pen, f: Loom['washes'][number], reduced: boolean) {
   if (f.age >= .21) return
   const t = f.age / .21
-  const path = f.path.map(p=>mix(p,f.center,t*t))
+  const path = reduced ? f.path : f.path.map(p=>mix(p,f.center,t*t))
   c.save()
-  c.globalAlpha = reduced ? .35 : 1
+  c.globalAlpha = reduced || !f.highlight ? .3*(1-t) : 1
   line(c,[...f.path,f.path[0]],'#ffc4546d',2)
+  if (reduced || !f.highlight) {
+    line(c,path,GILT,4,true)
+    c.restore()
+    return
+  }
   line(c,path,GILT,2,true)
   const glow = stops(c.createRadialGradient(f.center.x,f.center.y,0,f.center.x,f.center.y,250),
     '#fff3b016 #ffbc3453 #ff82292e')
@@ -109,6 +116,31 @@ function wash(c: Pen, f: Loom['washes'][number], reduced: boolean) {
   }
   c.restore()
   braid(c,[...path,path[0]],f.age,1.25)
+  c.restore()
+}
+
+// A small recoil follows the impact normal. The bezel, stats and ribbon
+// remain fixed, and the simulation always stays in hoop coordinates.
+export function recoil(g: Loom) {
+  if (g.reduced) return zero
+  const impact = g.bursts.find(f=>f.age<.2 && (f.kind==='hurt' || f.kind==='phase' || f.kind==='grand'))
+  if (!impact) return zero
+  const t = impact.age/.2
+  const hurt = impact.kind==='hurt'
+  const axis = hurt ? impact.dir : angle(sub(g.p,impact.p))
+  return polar(axis,(hurt ? 5 : 3)*Math.sin(TAU*t)*(1-t)**2)
+}
+
+function collectSilk(c: Pen, f: Loom['bursts'][number], shuttle: Point) {
+  const t = f.age/.56
+  const turn = polar(f.dir+Math.PI/2,48)
+  const bead = (u: number) => add(mix(f.p,shuttle,u*u),mul(turn,Math.sin(Math.PI*u)))
+  const p = bead(t)
+  c.save()
+  c.globalAlpha = Math.sin(Math.PI*t)
+  line(c,[bead(Math.max(0,t-.1)),bead(Math.max(0,t-.05)),p],MINT,1.6)
+  halo(c,p,18,'#93ffe2a9')
+  star(c,p,7)
   c.restore()
 }
 
@@ -209,6 +241,9 @@ function sever(c: Pen, cut: Loom['cuts'][number], reduced: boolean) {
 export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
   const t = g.reduced ? 0 : g.time
   c.save()
+  ribbon(c,g,zh)
+  const offset = recoil(g)
+  c.translate(offset.x,offset.y)
   c.lineJoin = 'round'
   for (const track of g.tracks) {
     c.globalAlpha = .45*(1-track.age/.62)
@@ -223,6 +258,9 @@ export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
     c.restore()
   }
   for (const f of g.washes) wash(c,f,g.reduced)
+  if (!g.reduced) {
+    for (const f of g.bursts) if (f.kind==='silk') collectSilk(c,f,g.p)
+  }
   for (const s of [...g.fading,...g.strings]) string(c,art,s,t,g.reduced)
   drawFoes(c,art,g,t,zh)
   for (const cut of g.cuts) sever(c,cut,g.reduced)
@@ -272,7 +310,7 @@ export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
     c.shadowColor = '#1d0d05'
     c.globalAlpha = clamp((1.15-f.age)*2.7,0,1)
     const count = Math.max(f.caught,f.converted)
-    const text = f.grand ? (zh?'锦绣':'BROCADE')+' ×'+count : (f.caught ? String(Math.round(f.damage)) : '')
+    const text = f.grand ? copy(zh).brocade+' ×'+count : (f.caught ? String(Math.round(f.damage)) : '')
     const dx = clamp(f.center.x,-235,235)
     const bound = Math.sqrt((RADIUS-50)**2 - dx**2)
     const y = clamp(f.center.y-60-(g.reduced ? 0 : 58*f.age),-bound,bound-33)
@@ -285,7 +323,7 @@ export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
     c.fillStyle = stops(c.createLinearGradient(0,y-19,0,y+19),'#ffdf72 #fffce1 #ffd164')
     c.fillText(text,dx,y)
     if (f.converted) {
-      const conversion = (zh?'化弹为丝':'SILK')+'  +'+f.converted
+      const conversion = copy(zh).conversion+'  +'+f.converted
       c.font = 'bold 21px "Microsoft YaHei",serif'
       c.strokeStyle = '#092638ee'
       c.strokeText(conversion,dx,y+39)

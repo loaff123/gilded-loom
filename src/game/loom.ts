@@ -7,6 +7,7 @@ import { offers, sovereignBonus, withinReach, type Relic } from './relics'
 import { ACT_V_HP, isBossWave, populate } from './waves'
 
 export const RADIUS = 390
+export const RIBBON_SECONDS = 1.6
 export const PLAYER = 13
 export type Controls = { move: Point, weave: boolean, dash: boolean, aim?: Point }
 export type Shot = { p: Point, v: Point, r: number, curve?: number }
@@ -17,7 +18,7 @@ type Needle = Shot & {
 }
 type Spark = { p: Point, dir: number, age: number, kind: 'silk' | 'hit' | 'hurt' | 'pluck' | 'rim' | 'grand' | 'phase' | 'critical' | 'shatter' | 'brass' | 'ward' }
 type Stamp = { p: Point, r: number, motif: 'lotus' | 'ginkgo' | 'chrysanthemum' | 'peony', rotation: number }
-type Cinch = { path: Point[], center: Point, age: number, caught: number, converted: number, grand: boolean, damage: number }
+type Cinch = { path: Point[], center: Point, age: number, caught: number, converted: number, grand: boolean, damage: number, highlight: boolean }
 export type Cue = 'pin' | 'snap' | 'cinch' | 'grand' | 'latch' | 'pluck' | 'dash' | 'hit' | 'defeat' | 'convert' | 'hurt'
   | 'lock' | 'snip' | 'clink' | 'shatter' | 'slam' | 'volley' | 'phase' | 'scissors' | 'draft' | 'pick' | 'clear' | 'victory'
 export type Sound = { cue: Cue, value: number }
@@ -69,7 +70,8 @@ export class Loom {
   kills = 0
   converted = 0
   result: 'victory' | 'defeat' | null = null
-  reduced = false
+  private still = false
+  private lastPulse = -1
   private held = false
   private comboTime = 0
   private serial = 0
@@ -84,6 +86,17 @@ export class Loom {
     if (practice) this.beginWave()
   }
 
+  get reduced() { return this.still }
+  set reduced(value: boolean) {
+    if (value && !this.still) {
+      this.freeze = 0
+      this.ghosts = []
+      for (const e of this.enemies) e.flash = 0
+      if (this.boss) this.boss.flash = 0
+    }
+    this.still = value
+  }
+
   has(id: Relic) { return this.relics.includes(id) }
   get capacity() { return this.has('sovereign_thread') ? 1740 : CAPACITY }
   get dashDelay() { return this.has('quicksilver_bobbin') ? .55 : DASH_CD }
@@ -92,6 +105,14 @@ export class Loom {
 
   sound(cue: Cue, value = 0) { this.sounds.push({ cue, value }) }
   private spark(p: Point, kind: Spark['kind'], dir = 0) { this.bursts.push({ p, kind, dir, age: 0 }) }
+
+  // Hits in one simulation tick form a single accent. Even overlapping
+  // volleys, brocade and echoes cannot start a fourth bright pulse in 1 s.
+  private highlight() {
+    if (this.reduced) return false
+    if (this.time - this.lastPulse >= .35) this.lastPulse = this.time
+    return this.time === this.lastPulse
+  }
 
   spawnEnemy(kind: EnemyKind, p: Point) {
     const e = enemy(kind,p,++this.serial)
@@ -104,7 +125,7 @@ export class Loom {
 
   beginWave() {
     this.rest = 0
-    this.banner = 1.9
+    this.banner = this.wave===1 || this.mode==='endless' ? RIBBON_SECONDS : 0
     this.barrage = this.wave===1 ? 2.2 : 1.2
     if (isBossWave(this)) {
       // A fifth Endless wave can follow live movement without an intervening draft.
@@ -240,7 +261,7 @@ export class Loom {
     }
     e.hp -= amount
     if (!barbs || e.hp<=0) {
-      e.flash = .1
+      if (this.highlight()) e.flash = .1
       this.spark(e.p,brass?'brass':'hit',e.facing)
     }
     if (e.hp <= 0) {
@@ -257,7 +278,7 @@ export class Loom {
     if (b.hp<=0) return
     b.hp = Math.max(0,b.hp - damage*(critical==='upgrade' ? .6 : critical ? 1.6 : 1))
     if (!quiet) {
-      b.flash = .1
+      if (this.highlight()) b.flash = .1
       if (critical) {
         if (!b.stagger) {
           this.spark(b.p,'critical')
@@ -338,7 +359,7 @@ export class Loom {
     // A returning stitch replaces its old callout, even under reduced motion.
     if (echoDamage!==undefined && (count || converted)) this.washes = this.washes.filter(f=>f.path!==path)
     const multiplier = count!==1 ? 1 : core && blade ? 1.6 : caught[0]?.kind==='warden' ? 1.5 : 1
-    this.washes.push({path,center,age:0,caught:count,converted,grand,damage:damage*multiplier})
+    this.washes.push({path,center,age:0,caught:count,converted,grand,damage:damage*multiplier,highlight:this.highlight()})
     this.freeze = this.reduced || echoDamage ? 0 : grand ? .06 : .025
     this.sound(grand?'grand':'cinch',count+converted)
     if (count+converted) this.combo(grand?2:1)

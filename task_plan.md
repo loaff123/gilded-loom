@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (`codex exec -m gpt-6.3-astra`, persistent thread
 
 ## Next Step
 
-Commit approved Milestone 2 baseline, then resume GPT-6.3-Astra persistent thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9` for Milestone 3 (final polish, bilingual parity, itch.io cover `630×500`, curated showcase screenshots, verified itch.io HTML5 ZIP, `play.bat`, and bilingual `README.md`).
+Commit approved Milestone 3 (`v1.0.0`), then instruct GPT-6.3-Astra (`01a28657-c23a-76a3-b6ba-a09bbbbdaee9`) to publish `gilded-loom` to GitHub (public repo + Release v1.0.0) and itch.io (playable HTML5 game + cover + screenshots).
 
 ## Current Phase
 
-Phase 4
+Phase 5
 
 ## Phases
 
@@ -42,17 +42,17 @@ Phase 4
 
 ### Phase 4: Milestone 3 — Bilingual UI, Game Feel Polish, Adaptive Audio, Release Packaging & QA Gate 3
 
-- [ ] Resume persistent GPT-6.3-Astra session for Milestone 3
-- [ ] Audit full ZH/EN live toggle, `<dialog>` Pause/Settings, `prefers-reduced-motion`, adaptive 3-layer BGM, zero console errors, responsive viewport (`1280x720` + `960x600`), itch.io HTML5 ZIP (`base: './'`), itch cover (`630x500`), and showcase screenshots
-- [ ] Write `docs/QA_REVIEW_M3.md` and reject/refine until Ship-Readiness Gate passes cleanly
-- **Status:** in_progress
+- [x] Resume persistent GPT-6.3-Astra session for Milestone 3
+- [x] Audit full ZH/EN live toggle, `<dialog>` Pause/Settings, `prefers-reduced-motion`, adaptive 3-layer BGM, zero console errors, responsive viewport (`1280x720` + `960x600`), itch.io HTML5 ZIP (`base: './'`), itch cover (`630x500`), and showcase screenshots
+- [x] Write `docs/QA_REVIEW_M3.md` and reject/refine until Ship-Readiness Gate passes cleanly
+- **Status:** complete
 
 ### Phase 5: Publish via GPT-6.3-Astra to GitHub and itch.io & Final Delivery
 
 - [ ] Instruct GPT-6.3-Astra to create/push GitHub repo (`gilded-loom`), create GitHub Release + Pages (if applicable), and upload/publish playable HTML5 build + cover + screenshots to itch.io
 - [ ] Independently verify live GitHub repository/release and itch.io publishing status
 - [ ] Deliver concise structured Chinese summary to user with links, play instructions, and QA collaboration audit trail
-- **Status:** pending
+- **Status:** in_progress
 
 ## Key Questions
 

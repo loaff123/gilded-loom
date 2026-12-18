@@ -125,7 +125,7 @@ describe('the five-act campaign',()=>{
       for (let wave=1;wave<=2;wave++) {
         expect([g.act,g.wave]).toEqual([act,wave])
         expect(g.tension).toBe(act===4 && wave===2)
-        expect(g.banner).toBeGreaterThan(0)
+        expect(g.banner).toBe(wave===1 ? 1.6 : 0)
         expect(g.boss).toBeUndefined()
         expect(g.draft).toEqual([])
         expect(new Set(g.enemies.map(e=>e.kind))).toEqual(new Set(roster.slice(0,act)))
@@ -145,6 +145,7 @@ describe('the five-act campaign',()=>{
       expect(g.draft).toEqual([])
     }
     expect(g.act).toBe(5)
+    expect(g.banner).toBe(1.6)
     expect(g.tension).toBe(true)
     expect(g.boss?.hp).toBe(1200)
     clearWave(g)
@@ -175,6 +176,7 @@ describe('Endless Loom',()=>{
     let previousHP = 0, previousBoss = 0
     for (let wave=1;wave<=20;wave++) {
       expect(g.wave).toBe(wave)
+      expect(g.banner).toBeGreaterThan(0)
       expect(g.tension).toBe(wave>=5)
       if (wave%5===0) {
         expect(g.boss!.maxHp).toBeGreaterThan(previousBoss)

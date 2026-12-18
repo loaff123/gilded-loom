@@ -54,3 +54,14 @@ Ready for [Gate 2 re-check](QA_REVIEW_M2.md) under [Phase 3](../task_plan.md).
 - **QA2-MINOR-3** — Visually checked [victory](../qa/screenshots/m2_victory.png), [compact victory](../qa/screenshots/m2_victory_960.png), [English draft](../qa/screenshots/m2_relic_draft_en.png) and [English split blades](../qa/screenshots/m2_boss_phase2_en.png). Screenshot stats are staged.
 
 Strict typecheck, production build, 91 tests, 28 sprites and 64 Chrome scene checks passed. Zero console, page, request or layout errors. The audio source and audition reel retained their SHA-256 hashes.
+
+## Milestone 3 · Ship-Readiness · 18 December 2026
+
+Ready for Producer QA Gate 3 under [Phase 4](../task_plan.md). [Bilingual README](../README.md) · [Windows launcher](../play.bat) · [Cover](../release/itch_cover.png) · [HTML5 v1.0.0](../release/gilded-loom-html5-v1.0.0.zip)
+
+- **Play and UI** — A 1.6 s ribbon follows the upper arc behind combat on Act entry and every Endless wave. Converted silk trails back to the shuttle. Reduced Motion disables recoil, hit-stop and decorative transitions. Bright hit and Cinch accents share a 350 ms interval. The native pause dialog applies autofocus on opening to avoid Chrome’s cross-origin startup restriction.
+- **Verification** — Strict typecheck and production build passed. All 99 tests across nine suites passed, including 68 bilingual messages, five Act titles and nine relics. All 28 sprites passed. Chrome passed 19 scenes × two languages × two sizes with zero layout, console, page or request errors. Live checks covered focus, records, motion preferences and reload. The three-layer audio mix peaked at 0.859.
+- **Visual review** — Inspected the reproducible 630×500 cover and 315×250 thumbnail, all [six showcase images](screenshots/), [records](../qa/screenshots/m3_title_records_en.png), [pause](../qa/screenshots/m3_pause_dialog.png), [defeat](../qa/screenshots/m3_defeat.png), [compact title](../qa/screenshots/m3_title_960.png) and [ribbons](../qa/screenshots/m3_ribbon_boss.png). Screenshot scores and records are fixtures.
+- **Package** — Two builds produced the same 3,146,585-byte ZIP with 31 files, root-level `index.html` and relative URLs. Extraction matched `dist/` byte for byte. All 28 PNGs decoded and the campaign started and paused in a sandboxed Chrome iframe without errors. Launcher smoke tests covered a missing build and an occupied port with browser auto-open suppressed. Publishing awaits sign-off.
+
+ZIP SHA-256 `4ab83e74b6edb4634df04da0eae329f417b4ad408e5922b6cabd4c245524b689`.

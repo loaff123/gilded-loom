@@ -9,33 +9,33 @@
 </head>
 <body>
   <main id="stage">
-    <canvas width="1280" height="720" tabindex="0" aria-label="金梭织阵"></canvas>
+    <canvas width="1280" height="720" tabindex="-1"></canvas>
     <div id="home" hidden>
-      <h1 class="sr">金梭织阵 · Gilded Loom</h1>
-      <button class="primary" id="play"><span data-zh="开始织阵" data-en="Play campaign"></span></button>
-      <button class="secondary" id="endless" data-zh="无尽织梦" data-en="Endless Loom"></button>
-      <button class="text" id="guide" data-zh="玩法说明" data-en="How to play"></button>
+      <h1 class="sr" data-copy="title"></h1>
+      <button class="primary" id="play"><span data-copy="play"></span></button>
+      <button class="secondary" id="endless" data-copy="endless"></button>
+      <button class="text" id="guide" data-copy="guide"></button>
     </div>
     <aside id="records" class="inlay" hidden>
-      <h2 class="fillet" data-zh="最佳纪录" data-en="Records"></h2>
+      <h2 class="fillet" data-copy="records"></h2>
       <dl></dl>
     </aside>
     <aside id="relics" hidden>
-      <h2 class="fillet" data-zh="织法遗物" data-en="Relics"></h2>
+      <h2 class="fillet" data-copy="relics"></h2>
       <div id="medals"></div>
       <div id="tooltip" role="tooltip" hidden><strong></strong><span></span></div>
     </aside>
     <section id="draft" aria-labelledby="draftTitle" hidden>
       <header>
         <div class="fillet" id="draftProgress"></div>
-        <h1 id="draftTitle" data-zh="择一遗物" data-en="Choose a relic"></h1>
+        <h1 id="draftTitle" data-copy="choose"></h1>
       </header>
       <div id="choices">
         <button class="choice inlay" data-pick="0" aria-keyshortcuts="1"></button>
         <button class="choice inlay" data-pick="1" aria-keyshortcuts="2"></button>
         <button class="choice inlay" data-pick="2" aria-keyshortcuts="3"></button>
       </div>
-      <div class="draftHint" data-zh="点击遗物，或按数字键 1、2、3 选择" data-en="Click a relic or press 1, 2 or 3"></div>
+      <div class="draftHint" data-copy="draftHint"></div>
     </section>
     <section id="result" aria-labelledby="resultTitle" hidden>
       <header>
@@ -43,20 +43,20 @@
         <h1 id="resultTitle"></h1>
       </header>
       <div class="inlay" id="runStats">
-        <h2 class="fillet" data-zh="得分" data-en="Score"></h2>
+        <h2 class="fillet" data-copy="score"></h2>
         <strong id="total"></strong>
         <dl></dl>
       </div>
       <div class="inlay" id="runActions">
         <img alt="" src="./assets/sprites/crest.png" />
-        <button id="continueEndless" class="primary"><span data-zh="进入无尽" data-en="Endless Loom"></span></button>
+        <button id="continueEndless" class="primary"><span data-copy="continueEndless"></span></button>
         <button id="replay"><span></span></button>
-        <button id="homeButton" class="text" data-zh="返回标题" data-en="Title screen"></button>
+        <button id="homeButton" class="text" data-copy="home"></button>
       </div>
       <div id="resultRelics"></div>
     </section>
     <nav id="tools" hidden>
-      <button id="language" aria-keyshortcuts="L">EN</button>
+      <button id="language" aria-keyshortcuts="L"></button>
       <button id="mute" aria-keyshortcuts="M">
         <svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="sound" d="M16 8q3 4 0 8 M19 5q6 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg>
       </button>
@@ -68,22 +68,23 @@
     <dialog id="menu" aria-labelledby="heading">
       <h1 id="heading"></h1>
       <div id="help">
-        <p data-zh="用 WASD 或方向键移动金梭。避开敌人和紫色飞针。静止时可用鼠标瞄准冲刺方向。" data-en="Move with WASD or arrows. Dodge foes and violet pins. When still, aim your dash with the cursor."></p>
-        <p data-zh="按住鼠标左键、J 或 Z 织线。绕住敌人与飞针，交叉丝线或回到起点收针。起点发亮时也可松手成环。" data-en="Hold LMB, J or Z to weave. Circle foes and shots, then cross your thread or return to the pin. Release near a glowing pin to close early."></p>
-        <p data-zh="拉开距离后松手定弦。用空格、Shift、右键、K 或 X 冲刺穿弦，发射五枚金针。每根弦可拨两次。" data-en="Release a long strand to pin a string. Dash across with Space, Shift, RMB, K or X for five piercing needles. Each string plays twice."></p>
+        <p data-copy="movement"></p>
+        <p data-copy="weaving"></p>
+        <p data-copy="plucking"></p>
       </div>
       <div id="settings">
-        <label><span data-zh="总音量" data-en="Master"></span><input type="range" id="master" max="1" step=".01"/></label>
-        <label><span data-zh="音乐" data-en="Music"></span><input type="range" id="music" max="1" step=".01"/></label>
-        <label><span data-zh="音效" data-en="Effects"></span><input type="range" id="sfx" max="1" step=".01"/></label>
-        <label><span data-zh="减少动态效果" data-en="Reduced motion"></span><input type="checkbox" id="reduce"/></label>
+        <label><span data-copy="master"></span><input type="range" id="master" max="1" step=".01"/></label>
+        <label><span data-copy="music"></span><input type="range" id="music" max="1" step=".01"/></label>
+        <label><span data-copy="effects"></span><input type="range" id="sfx" max="1" step=".01"/></label>
+        <label><span data-copy="mute"></span><input type="checkbox" id="muteCheck"/></label>
+        <label><span data-copy="reduce"></span><input type="checkbox" id="reduce"/></label>
         <button class="text" id="switch"></button>
       </div>
       <div id="summary" hidden></div>
-      <button autofocus id="resume" class="primary"><span></span></button>
+      <button id="resume" class="primary"><span></span></button>
       <div class="row" id="extras">
-        <button class="text" id="restart" data-zh="重新开始" data-en="Restart"></button>
-        <button class="text" id="exit" data-zh="返回标题" data-en="Title screen"></button>
+        <button class="text" id="restart" data-copy="restart"></button>
+        <button class="text" id="exit" data-copy="home"></button>
       </div>
     </dialog>
   </main>
