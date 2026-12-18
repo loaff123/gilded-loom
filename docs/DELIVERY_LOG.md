@@ -65,3 +65,9 @@ Ready for Producer QA Gate 3 under [Phase 4](../task_plan.md). [Bilingual README
 - **Package** — Two builds produced the same 3,146,585-byte ZIP with 31 files, root-level `index.html` and relative URLs. Extraction matched `dist/` byte for byte. All 28 PNGs decoded and the campaign started and paused in a sandboxed Chrome iframe without errors. Launcher smoke tests covered a missing build and an occupied port with browser auto-open suppressed. Publishing awaits sign-off.
 
 ZIP SHA-256 `4ab83e74b6edb4634df04da0eae329f417b4ad408e5922b6cabd4c245524b689`.
+
+## Phase 5 · Release & Publishing · 18 December 2026
+
+- [Public GitHub repository](https://github.com/loaff123/gilded-loom) and [v1.0.0 release](https://github.com/loaff123/gilded-loom/releases/tag/v1.0.0) both returned HTTP 200 without authentication. The annotated tag points to `da95485`. The [HTML5 ZIP](https://github.com/loaff123/gilded-loom/releases/download/v1.0.0/gilded-loom-html5-v1.0.0.zip) matched the approved 3,146,585-byte archive byte for byte. GitHub Pages is disabled.
+- [Play on itch.io](https://roguevariable.itch.io/gilded-loom) — Saved as a draft, then published. The page and 1280 × 720 click-to-run embed returned anonymous HTTP 200. Chrome displayed Act I with fullscreen available. The cover, six ordered screenshots, 28 sprites, JavaScript and CSS matched the approved files. itch.io appended its own script to the hosted HTML.
+- The bilingual page includes the controls, source link and AI disclosure. Removed “taut” to meet the 120-character tagline limit. Pricing is $0 or donate. The account has no payment setup.
