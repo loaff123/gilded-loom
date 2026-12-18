@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (`codex exec -m gpt-6.3-astra`, persistent thread
 
 ## Next Step
 
-Commit approved Milestone 3 (`v1.0.0`), then instruct GPT-6.3-Astra (`01a28657-c23a-76a3-b6ba-a09bbbbdaee9`) to publish `gilded-loom` to GitHub (public repo + Release v1.0.0) and itch.io (playable HTML5 game + cover + screenshots).
+All phases complete. Game is verified live on GitHub and itch.io and ready for final user handoff.
 
 ## Current Phase
 
-Phase 5
+Complete (All 5 Phases Done)
 
 ## Phases
 
@@ -49,10 +49,10 @@ Phase 5
 
 ### Phase 5: Publish via GPT-6.3-Astra to GitHub and itch.io & Final Delivery
 
-- [ ] Instruct GPT-6.3-Astra to create/push GitHub repo (`gilded-loom`), create GitHub Release + Pages (if applicable), and upload/publish playable HTML5 build + cover + screenshots to itch.io
-- [ ] Independently verify live GitHub repository/release and itch.io publishing status
-- [ ] Deliver concise structured Chinese summary to user with links, play instructions, and QA collaboration audit trail
-- **Status:** in_progress
+- [x] Instruct GPT-6.3-Astra to create/push GitHub repo (`gilded-loom`), create GitHub Release + Pages (if applicable), and upload/publish playable HTML5 build + cover + screenshots to itch.io
+- [x] Independently verify live GitHub repository/release and itch.io publishing status
+- [x] Deliver concise structured Chinese summary to user with links, play instructions, and QA collaboration audit trail
+- **Status:** complete
 
 ## Key Questions
 

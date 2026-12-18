@@ -48,10 +48,12 @@
 
 ### Phase 5: Publish via GPT-6.3-Astra to GitHub and itch.io & Final Delivery
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-18 11:58+11:00
 - Actions taken:
-  - Committed final v1.0.0 repository state and instructed GPT-6.3-Astra to upload and publish **Gilded Loom (《金梭织阵》)** to GitHub and itch.io.
+  - Committed final v1.0.0 repository state (`da95485`) and dispatched Phase 5 publishing to GPT-6.3-Astra (`01a28657-c23a-76a3-b6ba-a09bbbbdaee9`).
+  - Astra created public GitHub repo `loaff123/gilded-loom`, pushed `main` & annotated tag `v1.0.0`, published GitHub Release `v1.0.0` with `gilded-loom-html5-v1.0.0.zip`, uploaded & published playable HTML5 game on itch.io (`https://roguevariable.itch.io/gilded-loom`) with cover, 6 screenshots, midnight-indigo storefront theme, AI disclosure, and live Act I verification, and pushed `120994c`.
+  - Independently verified HTTP 200 across GitHub repo, Release page, GitHub API asset (`3,146,585` bytes), and itch.io public game page, and confirmed parent folder sibling projects remained untouched.
 
 ## Test Results
 
