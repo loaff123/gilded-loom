@@ -29,14 +29,20 @@
 
 ### Phase 3: Milestone 2 — Full Enemy Roster, 5-Act Campaign, Boss & 9 Relics
 
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-18 11:00+11:00
 - Actions taken:
-  - Committed approved Milestone 1 and resuming persistent GPT-6.3-Astra thread for Milestone 2.
+  - Committed approved Milestone 1 (`191c379`) and resumed persistent GPT-6.3-Astra thread for Milestone 2.
+  - Conducted independent QA Gate 2 Round 1 audit (`docs/QA_REVIEW_M2.md`): verified 80/80 tests, 64 Chrome scene checks, auditioned `m2_audition.wav` (3-layer music + SFX), inspected all 7 M2 screenshots and audited `loom.ts` / `relics.ts` / `waves.ts`.
+  - **REJECTED (打回)** Milestone 2 Round 1 on 3 specific tickets (`QA2-BLOCKER-1`, `QA2-MAJOR-2`, `QA2-MINOR-3`) and resumed Astra for revision.
+  - Conducted QA Gate 2 Round 2 re-verification: 91/91 tests PASS, 64 Chrome checks PASS (0 errors), visually inspected fixed `m2_victory.png`, `m2_victory_960.png`, `m2_relic_draft_en.png`, `m2_boss_phase2_en.png` — **APPROVED** Milestone 2.
 
 ### Phase 4: Milestone 3 — Bilingual UI, Game Feel Polish, Adaptive Audio, Release Packaging & QA Gate 3
 
-- **Status:** pending
+- **Status:** in_progress
+- **Started:** 2026-12-18 11:39+11:00
+- Actions taken:
+  - Committed approved Milestone 2 and dispatching Milestone 3 (final polish, storefront assets, itch.io HTML5 ZIP, README, `play.bat`) to GPT-6.3-Astra.
 
 ### Phase 5: Publish via GPT-6.3-Astra to GitHub and itch.io & Final Delivery
 

@@ -1,20 +1,21 @@
 import './styles/game.css'
 import { Clock } from './core/clock'
 import { length } from './core/geometry'
-import { Loom } from './game/loom'
-import { CAPACITY } from './game/thread'
+import { Loom, type Mode } from './game/loom'
 import { scene, type Scene } from './game/scenes'
 import { AudioEngine, buses } from './audio/engine'
-import { RATE, synth } from './audio/synthesis'
+import { RATE, STEMS, synth } from './audio/synthesis'
 import { loadArt } from './render/draw'
 import { Screen } from './render/screen'
 import { Input } from './ui/input'
-import { loadSettings, saveSettings } from './ui/settings'
+import { loadRecords, loadSettings, remember, saveSettings } from './ui/settings'
+import { updateOverlays } from './ui/overlays'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const canvas = document.querySelector('canvas')!
 const menu = el<HTMLDialogElement>('menu')
 const settings = loadSettings()
+const best = loadRecords()
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const reduced = () => motion.matches || settings.reduce
 const sound = new AudioEngine(settings)
@@ -25,7 +26,8 @@ let view: Screen
 let game: Loom | null = null
 let staged = false
 let last = 0, seconds = 0
-let dialog: 'help' | 'settings' | 'result' = 'settings'
+let dialog: 'help' | 'settings' = 'settings'
+const covered = () => !!(game?.draft.length || game?.result)
 
 function paint() {
   if (game) game.reduced = reduced()
@@ -55,19 +57,11 @@ function ui() {
   el('help').hidden = dialog !== 'help'
   el('settings').hidden = dialog !== 'settings'
   el('extras').hidden = !game
-  el('restart').hidden = dialog === 'result'
-  el('summary').hidden = dialog !== 'result'
-  const clear = game?.result === 'clear'
-  el('heading').textContent = dialog === 'result'
-    ? (clear ? pick('初针 · 幕终','First Stitch complete') : pick('金线已尽','Out of petals'))
-    : dialog === 'help' ? pick('玩法说明','How to play') : pauseLabel
-  el('resume').querySelector('span')!.textContent = dialog === 'result'
-    ? pick('再织一局','Play again') : game ? pick('继续织阵','Resume') : pick('返回','Back')
-  if (game && dialog === 'result')
-    el('summary').textContent = pick('得分  ','Score  ')+game.score+'\n'+
-      pick('成环 ','Loops  ')+game.loops+'    ·    '+pick('拨弦 ','Plucks  ')+game.plucks+
-      '    ·    '+pick('化弹 ','Converted  ')+game.converted
-  sound.update(menu.open,!game)
+  el('heading').textContent = dialog === 'help' ? pick('玩法说明','How to play') : pauseLabel
+  el('resume').querySelector('span')!.textContent = game ? pick('继续织阵','Resume') : pick('返回','Back')
+  updateOverlays(game,settings.zh,best)
+  sound.update(menu.open || covered(),!game)
+  if (covered()) sound.adapt(false,1,false)
   paint()
 }
 
@@ -75,8 +69,7 @@ function preferences() { saveSettings(settings); ui() }
 function language() { settings.zh = !settings.zh; preferences() }
 function mute() { settings.mute = !settings.mute; preferences() }
 function open(which: typeof dialog) {
-  if (menu.open) return
-  input.reset()
+  if (menu.open || covered()) return
   dialog = which
   ui()
   menu.showModal()
@@ -93,25 +86,39 @@ function enter(next: Loom | null, freeze = false) {
   ui()
   if (game) canvas.focus({preventScroll:true})
 }
-const start = () => enter(new Loom())
-const active = () => !!game && !menu.open && !staged
+function start(mode: Mode = 'campaign') {
+  enter(new Loom(true,mode,Math.floor(Math.random()*4294967296)))
+}
+const active = () => !!game && !covered() && !menu.open && !staged
+
+function choose(index: number) {
+  if (!game?.draft[index]) return
+  game.pick(index)
+  input.reset()
+  clock.reset()
+  last = performance.now()
+  ui()
+  canvas.focus({preventScroll:true})
+}
 
 function bind() {
-  el('play').onclick = start
+  el('play').onclick = () => start()
+  el('endless').onclick = el('continueEndless').onclick = () => start('endless')
+  el('replay').onclick = el('restart').onclick = () => start(game?.mode)
+  el('homeButton').onclick = el('exit').onclick = () => enter(null)
+  el('choices').onclick = e=>{
+    const button = (e.target as Element).closest<HTMLElement>('[data-pick]')
+    if (button) choose(Number(button.dataset.pick))
+  }
   el('guide').onclick = () => open('help')
   el('pause').onclick = () => open('settings')
   el('language').onclick = el('switch').onclick = language
   el('mute').onclick = mute
-  el('resume').onclick = () => dialog === 'result' ? start() : menu.close()
-  el('restart').onclick = start
-  el('exit').onclick = () => enter(null)
-  menu.oncancel = e => {
-    if (dialog === 'result') { e.preventDefault(); enter(null) }
-  }
+  el('resume').onclick = () => menu.close()
   menu.onclose = () => {
     menu.returnValue = ''
     last = performance.now()
-    sound.update(false,!game)
+    sound.update(covered(),!game)
     if (game) canvas.focus({preventScroll:true})
   }
   for (const id of ['master','music','sfx'] as const) {
@@ -136,7 +143,11 @@ function bind() {
     else if (menu.open) {
       if (e.code === 'KeyP' && dialog === 'settings') menu.close()
       return
-    } else if (e.code === 'Escape' || e.code === 'KeyP') open('settings')
+    } else if (game?.draft.length && /^(Digit|Numpad)[123]$/.test(e.code)) {
+      if (!e.repeat) choose(Number(e.code.at(-1))-1)
+    } else if (game?.result && e.code==='Escape') enter(null)
+    else if (e.code === 'Escape' || e.code === 'KeyP') open('settings')
+    else if (e.code==='Space' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) return
     else if (e.code === 'Enter' && !game && !(e.target instanceof HTMLButtonElement)) start()
     else if (!active() || !input.key(e.code,true)) return
     e.preventDefault()
@@ -151,13 +162,20 @@ function bind() {
 function frame(now: number) {
   const elapsed = Math.max(0,Math.min(.1,(now-last)/1000))
   last = now
-  if (!staged && !menu.open) {
+  if (!staged && !menu.open && !covered()) {
     seconds += elapsed
     if (game) {
       const g = game
       clock.advance(elapsed,()=>g.step(input.poll(!g.freeze || g.reduced)))
-      sound.frame(g.sounds.splice(0),g.thread ? (g.dashTime ? 325 : length(g.v)) : 0,(g.thread?.used ?? 0)/CAPACITY)
-      if (g.result) open('result')
+      sound.adapt(g.fighting,g.resonance,g.tension)
+      sound.frame(g.sounds.splice(0),g.thread ? (g.dashTime ? 325 : length(g.v)) : 0,(g.thread?.used ?? 0)/g.capacity)
+      remember(g,best)
+      if (covered()) {
+        input.reset()
+        ui()
+        const focus = g.result ? el(g.result==='victory'?'continueEndless':'replay') : el('choices').querySelector('button')
+        focus?.focus({preventScroll:true})
+      }
     }
     paint()
   }
@@ -167,12 +185,13 @@ function frame(now: number) {
 async function mixCheck() {
   const ctx = new OfflineAudioContext(1,RATE*2,RATE)
   const bus = buses(ctx)
-  for (let i=0;i<12;i++) {
-    const pcm = synth(i%2 ? 'grand' : 'pluck',i%2 ? 6 : 160)
+  for (const stem of STEMS) bus.stems[stem].gain.value = 1
+  for (let i=0;i<15;i++) {
+    const pcm = i<3 ? synth(STEMS[i],0) : synth(i%2 ? 'grand' : 'pluck',i%2 ? 6 : 160)
     const node = ctx.createBufferSource()
     node.buffer = ctx.createBuffer(1,pcm.length,RATE)
     node.buffer.copyToChannel(pcm,0)
-    node.connect(i === 0 ? bus.music : bus.sfx)
+    node.connect(i < 3 ? bus.stems[STEMS[i]] : bus.sfx)
     node.start(0)
   }
   const samples = (await ctx.startRendering()).getChannelData(0)
@@ -181,7 +200,7 @@ async function mixCheck() {
 }
 
 function inspect() {
-  return structuredClone({ mode:game?'act1':'title', paused:menu.open, staged,
+  return structuredClone({ mode:game?.mode??'title', paused:menu.open, staged, best,
     language:pick('zh','en'), reduced:reduced(), audio:sound.state, muted:settings.mute,
     game:game && { ...game, rng:undefined,
       thread:game.thread && { ...game.thread, ready:game.thread.ready, span:game.thread.span } } })

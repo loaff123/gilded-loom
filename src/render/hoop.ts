@@ -1,5 +1,5 @@
 import { randomSeed } from '../core/clock'
-import { polar, zero } from '../core/geometry'
+import { add, polar, zero } from '../core/geometry'
 import { RADIUS, type Loom } from '../game/loom'
 import { C, SCALE, TAU, GILT, halo, line, ring, sprite, star, stops, surface, type Art, type Pen } from './draw'
 
@@ -154,8 +154,23 @@ export class Tapestry {
     target.beginPath()
     target.arc(0,0,RADIUS,0,TAU)
     target.clip()
-    target.globalAlpha = .26
+    target.globalAlpha = game.result==='victory' ? .65 : .26
     target.drawImage(c.canvas,-RADIUS,-RADIUS,RADIUS*2,RADIUS*2)
+    const finalMark = game.stamps.at(-1)
+    if (game.result==='victory' && finalMark?.motif==='peony') {
+      // Burnish the last stitch while retaining the player's border of earlier flowers.
+      target.globalAlpha = .92
+      sprite(target,art.stamp_peony,finalMark.p,2*finalMark.r,finalMark.rotation)
+      for (let i=0;i<36;i++) {
+        const a = i*TAU/36
+        const offset = polar(a,finalMark.r*(1+.077*Math.cos(6*a)))
+        // Keep the top arc for the calligraphy and the bottom arc for the relics.
+        if (Math.abs(offset.y) > .9*finalMark.r) continue
+        const p = add(finalMark.p,offset)
+        halo(target,p,14,'#ffb13699')
+        star(target,p,i%3===0?8:4)
+      }
+    }
     target.restore()
   }
 }

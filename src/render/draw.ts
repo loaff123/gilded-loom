@@ -13,7 +13,9 @@ export const MINT = '#86ffe0'
 
 export async function loadArt() {
   const names = ['velvet_tile','garden','crest','hoop_clasp','shuttle','brass_pin','burr_beetle',
-    'stamp_lotus','stamp_ginkgo','stamp_chrysanthemum','stamp_peony'] as const
+    'stamp_lotus','stamp_ginkgo','stamp_chrysanthemum','stamp_peony',
+    'shear_moth','spool_weaver','thimble_warden','thimble_warden_cracked',
+    'boss_blade_left','boss_blade_right','boss_pivot','spool_sentinel'] as const
   const art = {} as Record<typeof names[number], HTMLImageElement>
   await Promise.all(names.map(async name => {
     const img = new Image()

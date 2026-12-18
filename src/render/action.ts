@@ -1,6 +1,7 @@
-import { add, angle, clamp, mix, mul, polar, sub, unit, zero, type Point } from '../core/geometry'
+import { add, angle, clamp, distance, mix, mul, polar, sub, unit, zero, type Point } from '../core/geometry'
 import { wavePoint, type StringLine } from '../game/thread'
 import { RADIUS, type Loom } from '../game/loom'
+import { drawFoes } from './foes'
 import { DISPLAY, GILT, MINT, PAPER, TAU, halo, label, line, ring, sprite, star, stops, type Art, type Pen } from './draw'
 
 export function braid(c: Pen, path: Point[], t: number, width = 1) {
@@ -26,16 +27,17 @@ export function braid(c: Pen, path: Point[], t: number, width = 1) {
   c.restore()
 }
 
-function pin(c: Pen, art: Art, p: Point, ready = false, t = 0) {
+function pin(c: Pen, art: Art, p: Point, ready = false, t = 0, magnetic = false) {
   halo(c,p,25,'#ffbe2377')
   ring(c,p,14,'#ffc7588a',1.4)
   if (ready) {
     halo(c,p,65,'#ffe77575')
-    ring(c,p,36,'#fff6dbcc',2)
+    const r = magnetic?58:36
+    ring(c,p,r,'#fff6dbcc',2)
     c.setLineDash([4,8])
-    ring(c,p,52+3*Math.cos(t*6),'#ffefbb9c',2)
+    ring(c,p,(magnetic?86:52)+3*Math.cos(t*6),'#ffefbb9c',2)
     c.setLineDash([])
-    for (let i=0;i<6;i++) star(c,add(p,polar(i*TAU/6+t,36)),6)
+    for (let i=0;i<6;i++) star(c,add(p,polar(i*TAU/6+t,r)),6)
   }
   sprite(c,art.brass_pin,p,ready?30:23)
 }
@@ -111,12 +113,12 @@ function wash(c: Pen, f: Loom['washes'][number], reduced: boolean) {
 }
 
 function sparks(c: Pen, f: Loom['bursts'][number], reduced: boolean) {
-  const t = f.age/.56, big = f.kind === 'grand', jade = f.kind === 'pluck', silk = f.kind === 'silk'
-  const color = jade ? MINT : f.kind === 'hurt' ? '#ff626b' : '#ffd156'
+  const t = f.age/.56, big = f.kind === 'grand' || f.kind==='phase', jade = f.kind === 'pluck' || f.kind==='ward', silk = f.kind === 'silk'
+  const color = jade ? MINT : ['hurt','phase','critical'].includes(f.kind) ? '#ff626b' : '#ffd156'
   const count = reduced ? 5 : big ? 76 : silk ? 11 : jade ? 27 : f.kind === 'rim' ? 6 : 18
   c.save()
   c.globalAlpha = (1-t)**1.55 * (reduced ? .53 : 1)
-  if (jade || big) {
+  if (jade || big || f.kind==='shatter') {
     halo(c,f.p,big?163:75,jade?'#6effd97c':'#ffc23251')
     ring(c,f.p,(big?192:97)*Math.sqrt(t),color,1.65)
   }
@@ -169,6 +171,41 @@ function shuttle(c: Pen, art: Art, g: Loom, t: number) {
   c.restore()
 }
 
+// Peel each strand back along its own stitches. The free end winds into a
+// tightening spiral, tangent to the last intact segment.
+function sever(c: Pen, cut: Loom['cuts'][number], reduced: boolean) {
+  c.save()
+  const age = cut.age/.45
+  const spring = reduced ? .45 : 1-(1-age)**3
+  c.globalAlpha = 1-age*age
+  for (const [i,half] of cut.halves.entries()) {
+    let p = cut.p, slack = 96*spring
+    for (let k=0;k<half.length;k++) {
+      const q = half[k], span = distance(p,q)
+      if (span<=slack) {
+        p = q
+        slack -= span
+        continue
+      }
+      const end = mix(p,q,slack/span)
+      const tangent = angle(sub(p,q))
+      const strand = [...half.slice(k).reverse(),end]
+      let tip = end
+      for (let j=0;j<32;j++) {
+        const u = j/32
+        tip = add(tip,polar(tangent+(i?1:-1)*u*8,4.6*(1-u*.78)*spring))
+        strand.push(tip)
+      }
+      braid(c,strand,0,.61)
+      star(c,tip,7)
+      break
+    }
+  }
+  halo(c,cut.p,45,'#ff264168')
+  star(c,cut.p,23*(1-age),'#ff6957')
+  c.restore()
+}
+
 export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
   const t = g.reduced ? 0 : g.time
   c.save()
@@ -178,15 +215,17 @@ export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
     line(c,[track.p,add(track.p,polar(track.angle,7))],'#ed9170',2)
   }
   c.globalAlpha = 1
+  for (const echo of g.echoes) {
+    c.save()
+    c.setLineDash([7,5])
+    c.lineDashOffset = g.reduced ? 0 : echo.delay*54
+    line(c,echo.path,'#b6eafa94',2.5,true)
+    c.restore()
+  }
   for (const f of g.washes) wash(c,f,g.reduced)
   for (const s of [...g.fading,...g.strings]) string(c,art,s,t,g.reduced)
-  for (const e of g.enemies) {
-    halo(c,e.p,35,'#f21c4259')
-    const gait = Math.sin(t*17+e.id*8)
-    sprite(c,art.burr_beetle,e.p,52+gait*1.4,e.facing+Math.PI/2+.06*gait)
-    if (e.flash) halo(c,e.p,31,'#fff5bcda')
-    if (e.hp<52) line(c,[add(e.p,{x:-10,y:-27}),add(e.p,{x:10,y:-27})],'#ff9199',2)
-  }
+  drawFoes(c,art,g,t,zh)
+  for (const cut of g.cuts) sever(c,cut,g.reduced)
   for (const shot of g.bullets) {
     const tail = sub(shot.p,mul(unit(shot.v),24))
     const grad = stops(c.createLinearGradient(tail.x,tail.y,shot.p.x,shot.p.y),'#ce46ff00 #e86bff')
@@ -202,7 +241,10 @@ export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
     braid(c,trail,t)
     for (let i=2;i<trail.length;i+=3)
       star(c,add(trail[i],polar(12*i+t,7+5*Math.sin(i))),2.2,GILT)
-    pin(c,art,thread.path[0],thread.ready,t)
+    if (g.has('gilded_barbs')) {
+      for (let i=1;i<trail.length;i+=2) star(c,trail[i],8,'#ff8040')
+    }
+    pin(c,art,thread.path[0],thread.ready,t,thread.magnetic)
   }
   for (const n of g.needles) {
     c.save()
@@ -219,6 +261,10 @@ export function action(c: Pen, art: Art, g: Loom, zh: boolean) {
   }
   for (const f of g.bursts) sparks(c,f,g.reduced)
   shuttle(c,art,g,t)
+  if (g.jam) {
+    halo(c,g.p,45,'#ff16455f')
+    ring(c,g.p,32,'#ff637d',2.5)
+  }
   for (const f of g.washes) {
     if (!f.caught && !f.converted) continue
     c.save()

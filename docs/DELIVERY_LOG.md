@@ -23,3 +23,34 @@ Initial QA strengthened Brocade text contrast and added motion trails sampled fr
 I inspected the [title](../qa/screenshots/m1_title.png), [weave](../qa/screenshots/m1_weaving.png), [cinch](../qa/screenshots/m1_cinch_tapestry.png), [pluck](../qa/screenshots/m1_pluck_wave.png) and [sprite sheet](../qa/screenshots/m1_sprites_contact.png). The [48 kHz audition reel](../qa/audio/m1_audition.wav) plays the effects followed by the 112 BPM loom pulse. Listening quality remains for Producer review.
 
 For reproducible stills, call `window.__GILDED_LOOM_QA__.stage(name)` with `title`, `weaving`, `cinch` or `pluck`. The same helper exposes `inspect()` for a snapshot and `play()` for a fresh live run. Staging is opt-in. No commits, pushes or publishing.
+
+## Milestone 2 · Campaign and Endless Loom · 18 December 2026
+
+Ready for Producer QA Gate 2 under [Phase 3](../task_plan.md). Run `pnpm.cmd run preview` to play the verified build. Select campaign or Endless on the title screen. Click a relic or press 1–3 to draft. Victory opens a fresh Endless run on request. Scores, best Act and wave, and fastest campaign victory persist locally.
+
+All four enemies, the 950 HP two-phase Crimson Shears, nine relics and three synchronized 112 BPM music layers are active. Gate 1 fixes cover the modal H1 and unclipped focus, stationary cursor dash with movement priority, and separate left relic and right boss panels.
+
+| Check | Observed result |
+| --- | --- |
+| `pnpm.cmd run typecheck` and `pnpm.cmd run build` | Passed. Production JavaScript is 30.84 kB gzipped. |
+| `pnpm.cmd test` | 80 tests passed across seven suites. Includes all nine relics, the 475 HP split, critical hits, victory and an Endless simulation through wave 20 into wave 21 with ten drafts and four mini-bosses. |
+| `python -B scripts/verify_assets.py` | All 28 unique sprites passed dimension, alpha, luminance, chroma and seam checks. |
+| `pnpm.cmd run capture:qa` | 16 scenes × two languages × two viewports (1280×720 and 960×600). Zero console, page, request or layout errors. Live checks included letterboxed RMB targeting, draft choice, pause focus, audio unlock, records and reload. |
+| Audio | 60 M2 PCM cases, minimum RMS 0.01079 and maximum peak 0.62566. Chrome mixed 12 effects and three stems at peak 0.859. The [48 kHz reel](../qa/audio/m2_audition.wav) plays 12 cues followed by eight bars of adaptive music from 15.3 s. |
+
+Reviewed staged stills of [combat](../qa/screenshots/m2_combat_snip_spool.png), [snip](../qa/screenshots/m2_snip.png), [shatter and four-shot conversion](../qa/screenshots/m2_shatter.png), [draft](../qa/screenshots/m2_relic_draft.png), [corridor](../qa/screenshots/m2_boss_phase1.png), [split blades](../qa/screenshots/m2_boss_phase2.png) and [victory](../qa/screenshots/m2_victory.png). Staged stats are fixtures. These ignored local files regenerate from the tests and capture script.
+
+**Balance for review.** A seed-9 input-only run cleared all five acts in 59.10 simulation seconds with 45 kills, 71 plucks and two petals left. It drafted Koto, Resonant Loom, Quicksilver and Crimson Velvet. Human pacing against the 6–10 minute target remains unverified.
+
+**Tuning choices.** Campaign drafts restore up to two petals. The Warden warns for 0.52 s and the breaking Cinch gets the 1.5× bonus immediately. The boss charges at 660 u/s and staggers for 0.48 s. Sovereign Thread weights area and Resonance 60/40. Endless increases standard HP by 4.5% of base per wave, adds up to six foes and uses 325 + 15 × wave HP for mini-bosses. Once fewer than three new relics remain, repeat cards offer 500 points and a petal or ward. Layer 3 enters at Act IV wave 2, Act V or Endless wave 5.
+
+## Milestone 2 · Revision 1 · 18 December 2026
+
+Ready for [Gate 2 re-check](QA_REVIEW_M2.md) under [Phase 3](../task_plan.md).
+
+- **QA2-BLOCKER-1** — Each pluck volley deals 22 on its first hit per target and 9.9 on repeats. Chain volleys fire 3 needles (5 with Koto) at 70% strength. Plucks refund at most 25% per dash. Cinch starts at 56 with +25% per extra foe up to +150%. Acts II–IV now field 5/7, 6/8 and 6/9 foes. The 1,200 HP boss splits at 600. Endless mini-boss HP scales by 1,200/950, rounded to the nearest integer.
+- **Seed 9** — The original 59.1 s rush now loses in Act III. A second input-only replay won in 127.58 simulation seconds with 44 Cinches, 20 plucks, 111 conversions, 55 kills and three petals left. It used both attacks in Acts II–V. Human pacing remains unverified.
+- **QA2-MAJOR-2** — The Peony now sits at (0, +28) with radius 246. A midnight scrim backs the raised heading. Chrome measured at least 6.31 px between the heading and sprite box across ZH and EN at both sizes.
+- **QA2-MINOR-3** — Visually checked [victory](../qa/screenshots/m2_victory.png), [compact victory](../qa/screenshots/m2_victory_960.png), [English draft](../qa/screenshots/m2_relic_draft_en.png) and [English split blades](../qa/screenshots/m2_boss_phase2_en.png). Screenshot stats are staged.
+
+Strict typecheck, production build, 91 tests, 28 sprites and 64 Chrome scene checks passed. Zero console, page, request or layout errors. The audio source and audition reel retained their SHA-256 hashes.

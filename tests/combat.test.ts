@@ -36,13 +36,15 @@ describe('cinch', () => {
     expect(g.stamps).toHaveLength(1)
   })
   it('applies the group and compact multipliers with a 7-target cap', () => {
-    expect(cinchDamage(1,28000)).toBeCloseTo(59.8)
-    expect(cinchDamage(7,28001)).toBeCloseTo(120.64)
-    expect(cinchDamage(17,28001)).toBeCloseTo(120.64)
+    expect(cinchDamage(1,28001)).toBe(56)
+    expect(cinchDamage(1,28000)).toBeCloseTo(64.4)
+    expect(cinchDamage(2,28001)).toBe(70)
+    expect(cinchDamage(7,28001)).toBe(140)
+    expect(cinchDamage(17,28001)).toBe(140)
     const g = new Loom(false)
     for (const x of [0,40,89,90]) g.beetle(p(x,0)).hp = 130
     g.cinch(square)
-    expect(g.enemies[0].hp).toBeCloseTo(130-52*1.44*1.15)
+    expect(g.enemies[0].hp).toBeCloseTo(130-56*1.5*1.15)
     expect(g.enemies[3].hp).toBe(130)
     expect(g.stamps).toHaveLength(1)
   })
@@ -118,13 +120,46 @@ describe('pin and pluck', () => {
     line.vibration = .55
     expect(wavePoint(line,.5).y).toBe(0)
   })
-  it('pierces multiple beetles exactly once per needle for 26', () => {
+  it('applies one full hit and four 45% hits to a single target in a point-blank volley',()=>{
+    const g = harp()
+    const target = g.spawnEnemy('spool',p(0,-20))
+    g.step(up)
+    advance(g,17)
+    expect(g.needles).toHaveLength(5)
+    expect(g.needles.every(n=>n.volleyId===1 && n.hits.has(target.id))).toBe(true)
+    expect(target.hp).toBeCloseTo(96-22-4*9.9)
+  })
+  it('gives each target a full first hit across a fan and resets on the next volley',()=>{
+    const g = harp()
+    g.step(up)
+    advance(g,9)
+    expect(g.plucks).toBe(1)
+    // At 240 units the five lanes are wider apart than a beetle.
+    const beetles = g.needles.map(n=>g.beetle(p(n.v.x*240/790,n.v.y*240/790)))
+    advance(g,42)
+    for (const e of beetles) expect(e.hp).toBeCloseTo(52-22)
+    advance(g,31)
+    g.step({...up,move:p(0,1)})
+    advance(g,17)
+    expect(g.needles).toHaveLength(5)
+    expect(g.needles.every(n=>n.volleyId===2)).toBe(true)
+  })
+  it('only refunds once even if a dash directly crosses three separate strings on different ticks',()=>{
+    const g = harp()
+    for (const y of [-60,60]) g.resolve({kind:'string',a:p(-150,y),b:p(150,y)})
+    g.step(up)
+    advance(g,17)
+    expect(g.plucks).toBe(3)
+    expect(g.needles).toHaveLength(15)
+    expect(g.cooldown).toBeCloseTo(DASH_CD*.75-17*STEP)
+  })
+  it('pierces multiple beetles exactly once per needle for 22', () => {
     const g = new Loom(false)
     g.p = p(0,300)
     g.beetle(p(0,-60)); g.beetle(p(0,-140))
     g.needles.push({p:zero,v:p(0,-790),r:3,range:560,hits:new Set()})
     advance(g,29)
-    expect(g.enemies.map(e=>e.hp)).toEqual([26,26])
+    expect(g.enemies.map(e=>e.hp)).toEqual([30,30])
   })
 })
 
@@ -152,7 +187,8 @@ it('advances the two sandbox waves and keeps petals safe for one second after a 
   expect(g.enemies).toHaveLength(6)
   g.cinch(sweep)
   advance(g,162)
-  expect(g.result).toBe('clear')
+  expect(g.draft).toHaveLength(3)
+  expect(g.result).toBeNull()
 })
 
 it('dissolves stray practice shots when the last target falls without counting them as conversions', () => {
@@ -170,11 +206,12 @@ it('dissolves stray practice shots when the last target falls without counting t
 it('clears both waves through movement and weave input alone', () => {
   const g = new Loom()
   const keys = [p(1,0),p(0,-1),p(-1,0),p(0,1)]
-  for (let round=0; round<9 && !g.result; round++) {
+  for (let round=0; round<9 && !g.result && !g.draft.length; round++) {
     for (const move of keys) advance(g,94,{move,weave:true,dash:false})
     g.step({...idle,move:keys[0]})
   }
-  expect(g.result).toBe('clear')
+  expect(g.draft).toHaveLength(3)
+  expect(g.result).toBeNull()
   expect(g.wave).toBe(2)
   expect(g.hp).toBeGreaterThan(0)
   expect(g.converted).toBeGreaterThan(0)

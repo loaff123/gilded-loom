@@ -8,11 +8,11 @@ Collaborate with GPT-6.3-Astra (`codex exec -m gpt-6.3-astra`, persistent thread
 
 ## Next Step
 
-Commit approved Milestone 1 baseline, then resume GPT-6.3-Astra persistent thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9` for Milestone 2 (all 4 enemies, Act V Boss, 5-Act Campaign, Endless Loom, all 9 Embroidery Relics, 3-layer adaptive music).
+Commit approved Milestone 2 baseline, then resume GPT-6.3-Astra persistent thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9` for Milestone 3 (final polish, bilingual parity, itch.io cover `630×500`, curated showcase screenshots, verified itch.io HTML5 ZIP, `play.bat`, and bilingual `README.md`).
 
 ## Current Phase
 
-Phase 3
+Phase 4
 
 ## Phases
 
@@ -34,18 +34,18 @@ Phase 3
 
 ### Phase 3: Milestone 2 — Full Enemy Roster, 5-Act Campaign, Boss & 9 Relics (Astra Build + QA Gate 2)
 
-- [ ] Resume persistent GPT-6.3-Astra session for Milestone 2
-- [ ] Audit all 4 enemy types, The Crimson Shears 2-phase Boss, all 9 Embroidery Relics, Endless mode, and automated combat simulations
-- [ ] Capture and visually inspect combat, loop-cinch, string-pluck, Relic Draft, and Boss screenshots; write `docs/QA_REVIEW_M2.md`
-- [ ] Approve Gate 2 or reject ("打回") and resume Astra until all Gate 2 criteria pass
-- **Status:** in_progress
+- [x] Resume persistent GPT-6.3-Astra session for Milestone 2
+- [x] Audit all 4 enemy types, The Crimson Shears 2-phase Boss, all 9 Embroidery Relics, Endless mode, and automated combat simulations
+- [x] Capture and visually inspect combat, loop-cinch, string-pluck, Relic Draft, and Boss screenshots; write `docs/QA_REVIEW_M2.md`
+- [x] Approve Gate 2 or reject ("打回") and resume Astra until all Gate 2 criteria pass
+- **Status:** complete
 
 ### Phase 4: Milestone 3 — Bilingual UI, Game Feel Polish, Adaptive Audio, Release Packaging & QA Gate 3
 
 - [ ] Resume persistent GPT-6.3-Astra session for Milestone 3
 - [ ] Audit full ZH/EN live toggle, `<dialog>` Pause/Settings, `prefers-reduced-motion`, adaptive 3-layer BGM, zero console errors, responsive viewport (`1280x720` + `960x600`), itch.io HTML5 ZIP (`base: './'`), itch cover (`630x500`), and showcase screenshots
 - [ ] Write `docs/QA_REVIEW_M3.md` and reject/refine until Ship-Readiness Gate passes cleanly
-- **Status:** pending
+- **Status:** in_progress
 
 ### Phase 5: Publish via GPT-6.3-Astra to GitHub and itch.io & Final Delivery
 
