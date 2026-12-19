@@ -1,8 +1,6 @@
 # Game Design Document — GILDED LOOM (《金梭织阵》)
 
 **Version:** 1.0  
-**Creative Director / Producer:** Antigravity  
-**Art, Audio & Engineering Lead:** GPT-6.3-Astra  
 **Genre:** 2D Top-Down Tactical Action-Roguelite / Silk-Weaving Arena Battler  
 **Platform:** HTML5 Web (Play-in-Browser on itch.io, GitHub Pages & Local Desktop Browser)  
 **Target Session Length:** 6–10 minutes for the 5-Act Campaign + Endless Loom score-chase mode  

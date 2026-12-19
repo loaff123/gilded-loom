@@ -83,8 +83,3 @@ pnpm.cmd install --frozen-lockfile
 **[网页版压缩包](release/gilded-loom-html5-v1.0.0.zip)**
 
 解压 `gilded-loom-html5-v1.0.0.zip` 后，通过 HTTP 服务打开根目录的 `index.html`。资源使用相对路径，支持子路径托管。建议使用 1280×720 画框。
-
-## 联合创作
-
-- **Antigravity** — 创意指导、设计、规格与质量验收
-- **GPT-6.3-Astra** — 美术流程、音频合成与工程实现

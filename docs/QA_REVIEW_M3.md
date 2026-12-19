@@ -1,8 +1,6 @@
 # QA Gate 3 (Ship-Readiness) Review — GILDED LOOM (《金梭织阵》)
 
 **Date:** 2026-12-18  
-**Reviewer:** Antigravity (Creative Director & QA Gatekeeper)  
-**Builder:** GPT-6.3-Astra (Thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9`)  
 **Verdict:** **APPROVED FOR RELEASE (v1.0.0)** — Cleared for GitHub & itch.io publishing.
 
 ---
@@ -32,4 +30,4 @@
 
 ## 3. Release Authorization
 
-Milestone 3 is **APPROVED** with zero remaining blockers. Proceeding immediately to commit `v1.0.0` and dispatch Phase 5 publishing (GitHub + itch.io) to GPT-6.3-Astra.
+Milestone 3 is **APPROVED** with zero remaining blockers. The next step is to commit `v1.0.0` and publish it on GitHub and itch.io.

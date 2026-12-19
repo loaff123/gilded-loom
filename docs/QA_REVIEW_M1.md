@@ -1,8 +1,6 @@
 # QA Gate 1 Review — GILDED LOOM (《金梭织阵》)
 
 **Date:** 2026-12-18  
-**Reviewer:** Antigravity (Creative Director & QA Gatekeeper)  
-**Builder:** GPT-6.3-Astra (Thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9`)  
 **Verdict:** **APPROVED** (with 3 minor forward-carried polish tickets for Milestone 2)
 
 ---

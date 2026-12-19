@@ -1,8 +1,6 @@
 # Engineering Architecture, Milestones & QA Gate Spec — GILDED LOOM (《金梭织阵》)
 
 **Project Root:** `C:\Users\X\Desktop\NewGame2\gilded-loom`  
-**Producer / QA Owner:** Antigravity  
-**Art, Audio, Code & Publishing Owner:** GPT-6.3-Astra  
 
 ---
 
@@ -25,7 +23,7 @@ gilded-loom/
 │   ├── GDD.md                  # Producer owned
 │   ├── ART_AUDIO_SPEC.md       # Producer owned
 │   ├── TECH_AND_MILESTONES.md  # Producer owned
-│   ├── DELIVERY_LOG.md         # Astra owned (updated per milestone)
+│   ├── DELIVERY_LOG.md         # Updated at each milestone
 │   ├── QA_REVIEW_M1..M3.md     # Producer owned (accept / reject logs)
 │   └── screenshots/            # Final showcase screenshots for README & itch.io
 ├── scripts/
@@ -66,12 +64,12 @@ gilded-loom/
 
 ## 3. Milestones & Strict QA Gate Criteria
 
-**Collaboration Protocol:**
-- GPT-6.3-Astra executes each Milestone inside `C:\Users\X\Desktop\NewGame2\gilded-loom`, runs its own checks, updates `docs/DELIVERY_LOG.md`, and reports back.
-- Antigravity independently runs builds, tests, audio diagnostics, and Chromium screenshot captures, inspects EVERY PNG screenshot with `read_file`, and writes `docs/QA_REVIEW_M*.md` with either **APPROVED** or **REJECTED (打回)** + concrete numbered defects that Astra MUST fix before advancing!
+**Milestone review**
+- Run the build and tests in `gilded-loom` and record the results in `docs/DELIVERY_LOG.md`.
+- Independently repeat the build, tests and audio checks. Capture screenshots in Chromium and inspect each PNG. Record **APPROVED** or **REJECTED (打回)** in `docs/QA_REVIEW_M*.md`. List defects by number and resolve them before the next milestone.
 
 ### Milestone 1: Foundation, Art/Audio Pipeline & Playable Core Loop
-**Astra Deliverables:**
+**Deliverables**
 1. Project scaffolding (`package.json`, `vite.config.ts` with `base: './'`, `tsconfig.json`, Vitest, `index.html`, responsive layout).
 2. Reproducible art generator (`scripts/generate_assets.py`) + verification (`scripts/verify_assets.py`) generating supersampled PNG sprites for: velvet tile, brass hoop clasp/frame accents, Golden Shuttle, Brass Pins, Burr Beetle, Shear Moth, Spool Weaver, Thimble Warden, Boss parts (blades + pivot), and all 9 Relic medallions (`public/assets/sprites/`).
 3. Core simulation (`src/core/`, `src/game/`): Shuttle movement (`WASD`/Arrows), Silk Thread weaving (`LMB`/`J`), exact segment self-intersection + magnetic Start-Pin snap closure, Cinch AoE damage + bullet conversion, Pin Harp String (`LMB` release), Shuttle Dash (`Space`/`Shift`/`RMB`) + Resonant Pluck with harmonic needle fan & damped string oscillation, Burr Beetles + practice spawner, persistent **Tapestry Canvas** stamping embroidered botanical motifs on Grand Loops.
@@ -83,7 +81,7 @@ gilded-loom/
 - Visual inspection of generated sprites AND live Chromium screenshots confirms museum-grade midnight-velvet & gold aesthetic, readable braided silk, clear Harp String vs live thread contrast, visible embroidered floor flowers, and zero layout clipping or console errors.
 
 ### Milestone 2: Full Enemy Roster, 5-Act Campaign, Boss & All 9 Relics
-**Astra Deliverables:**
+**Deliverables**
 1. All 4 enemy archetypes fully implemented with distinct silhouettes, animations, telegraphs, and counterplay: **Burr Beetle**, **Shear Moth** (telegraphed thread-snip lunge + spool-jam), **Spool Weaver** (curved violet pin-needle bursts), **Thimble Warden** (75% needle armor shattered by Cinch + brass slam telegraph).
 2. Act V Boss **The Crimson Shears (绯红剪皇)** with articulated opening/closing scissor blades, Phase 1 (*Scissor Corridor*, *Bobbin Orbit*, *Tailor's Snip*) and Phase 2 at `<= 50% HP` (*Split Twin Blades + Exposed Pivot Core* + Imperial Peony victory tapestry).
 3. Full **5-Act Campaign** pacing + **Endless Loom** mode + inter-Act **Relic Draft (1-of-3)** implementing ALL **9 Embroidery Relics** with observable visual/mechanical effects and unit tests covering every single relic!
@@ -95,7 +93,7 @@ gilded-loom/
 - Visual audit confirms distinct, crisp silhouettes for all 4 enemies & articulated Boss, readable enemy telegraphs & bullets, clear Relic Draft cards with bespoke cloisonné medallions, and balanced visual contrast without clutter.
 
 ### Milestone 3: Bilingual UI, Game Feel Polish, Modern Web Compliance & Release Packaging
-**Astra Deliverables:**
+**Deliverables**
 1. Complete **简体中文 (default) ↔ English** localization with instant live toggle (`L` + HUD/Settings button) across Title, Diegetic Act I onboarding cue, HUD, floating callouts, Boss nameplate, all 9 Relic names/descriptions, Pause/Settings `<dialog>`, Victory (with tapestry keepsake summary), and Defeat screens — 100% key parity verified by test!
 2. Modern Web Guidance compliant `<dialog>` Pause & Settings modal (Master/Music/SFX sliders, Mute, Language, Reduced Motion / Screen Shake toggle, Resume / Restart / Title), `localStorage` persistence of settings & records, responsive layout verified at BOTH `1280×720` and `960×600`.
 3. Game-feel juice pass: hit-stop, subtle directional micro-shake (toggleable), floating damage/brocade calligraphy, silk-mote attraction trails, smooth screen transitions, Title screen animated velvet hoop backdrop, and clean `play.bat` launcher.
@@ -109,7 +107,7 @@ gilded-loom/
 - Clean `pnpm.cmd run typecheck`, `pnpm.cmd run build`, `pnpm.cmd test`, asset verification, ZIP verification, and live Chromium audit at BOTH `1280×720` and `960×600` with **0 console errors, 0 page errors, 0 broken assets, 0 overflow/clipping**.
 - Direct Producer visual inspection of all UI states (ZH & EN), Boss climax, Victory screen, and `release/itch_cover.png`.
 
-### Phase 5: Publishing via GPT-6.3-Astra (GitHub + itch.io)
-Once QA Gate 3 is **APPROVED**, Antigravity instructs GPT-6.3-Astra to:
+### Phase 5: Publish to GitHub and itch.io
+Publish only after QA Gate 3 is **APPROVED**.
 1. Ensure clean Git commits on `main`, create public GitHub repository `gilded-loom` under the authenticated GitHub account (`loaff123`), push `main`, enable GitHub Pages (optional bonus if clean) and create GitHub Release `v1.0.0` attaching `release/gilded-loom-html5-v1.0.0.zip`.
-2. Upload & publish **Gilded Loom (《金梭织阵》)** to **itch.io** as an HTML5 play-in-browser game (`release/gilded-loom-html5-v1.0.0.zip`, viewport `1280×720` with fullscreen button enabled, `release/itch_cover.png`, showcase screenshots, bilingual description, Public/Published visibility) using Astra's available tools/browser session — strictly respecting authentication and never bypassing CAPTCHAs or anti-bot challenges (if a human CAPTCHA/login wall blocks completion, report the exact status honestly without bypassing).
+2. Upload & publish **Gilded Loom (《金梭织阵》)** to **itch.io** as an HTML5 play-in-browser game (`release/gilded-loom-html5-v1.0.0.zip`, viewport `1280×720` with fullscreen button enabled, `release/itch_cover.png`, showcase screenshots, bilingual description, Public/Published visibility). Respect authentication requirements. If a login or CAPTCHA blocks publication, report it without bypassing the challenge.

@@ -1,8 +1,7 @@
 # Art & Audio Direction Spec — GILDED LOOM (《金梭织阵》)
 
 **Aesthetic Pillar:** *Illuminated Midnight-Velvet & Gold-Leaf Embroidery (夜绒金绣 · 景泰蓝织艺)*  
-**Owner:** GPT-6.3-Astra (produces ALL art assets, canvas shaders/rendering, audio synthesis, and verification diagnostics)  
-**Reviewer:** Antigravity (visually inspects rendered screenshots and audits audio output at every QA gate)
+Inspect the rendered screenshots and check the audio output at each QA gate.
 
 ---
 
@@ -25,7 +24,7 @@ Every color has a strict gameplay readability role so high-action scenes stay in
 
 ## 2. Procedural & Supersampled Art Pipeline
 
-GPT-6.3-Astra MUST build a clean, reproducible art pipeline (either pre-generated high-DPI PNG sprite atlas / individual sprites via Python Pillow/NumPy stored in `public/assets/sprites/` AND/OR crisp 2× supersampled offscreen canvas sprites with deterministic asset verification) covering EVERY visual asset below:
+Build a reproducible art pipeline for all assets listed below. Use high-resolution PNGs generated with Python, Pillow and NumPy in `public/assets/sprites/`, 2× supersampled offscreen canvas sprites, or both. Include deterministic checks for the generated assets.
 
 ### Required Craft-Grade Visual Assets (No crude raw `arc()`/`fillRect()` placeholder shapes!)
 1. **Woven Midnight-Velvet Fabric Tile (`512×512` seamless):** Authentic woven linen cross-hatch fibers, subtle silk nap variation, and soft warm studio lamp vignette.

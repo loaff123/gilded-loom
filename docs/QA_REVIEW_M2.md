@@ -1,8 +1,6 @@
 # QA Gate 2 Review — GILDED LOOM (《金梭织阵》)
 
 **Date:** 2026-12-18  
-**Reviewer:** Antigravity (Creative Director & QA Gatekeeper)  
-**Builder:** GPT-6.3-Astra (Thread `01a28657-c23a-76a3-b6ba-a09bbbbdaee9`)  
 **Verdict:** **REJECTED (打回整改)** — Outstanding art, Boss mechanics, Relic visuals, and 3-layer adaptive music, but 1 high-severity gameplay balance exploit and 1 Victory UI visual overlap must be resolved before Gate 2 approval.
 
 ---

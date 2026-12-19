@@ -83,8 +83,3 @@ Capture and packaging use installed Chrome. Set `CHROME_PATH` to use a custom ex
 **[HTML5 ZIP](release/gilded-loom-html5-v1.0.0.zip)**
 
 Extract `gilded-loom-html5-v1.0.0.zip` and serve the root directory over HTTP. The archive has a root-level `index.html` and relative asset URLs for hosting under a subpath. The recommended viewport is 1280×720.
-
-## Co-created by
-
-- **Antigravity** — Creative direction, design, specifications and quality reviews
-- **GPT-6.3-Astra** — Art pipeline, audio synthesis and engineering
